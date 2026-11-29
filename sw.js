@@ -1,6 +1,6 @@
-// Service worker mínimo: permite instalar Re-UPA y abrirla aunque la señal sea mala.
+// Service worker mínimo: permite instalar Co-madrear y abrirla aunque la señal sea mala.
 // Primero intenta la red (así siempre ves la última versión) y, si no hay conexión, usa la copia guardada.
-const CACHE = 'reupa-v1';
+const CACHE = 'comadrear-v1';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => {

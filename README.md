@@ -1,4 +1,4 @@
-# Re-UPA · de mamá a mamá
+# Co-madrear · de mamá a mamá
 
 Web app (instalable en el celular) para alquilar, prestar o regalar equipos para bebés entre mamás cerca.
 
@@ -19,4 +19,4 @@ Web app (instalable en el celular) para alquilar, prestar o regalar equipos para
 - Login con Google
 - Pago dentro de la app (Mercado Pago)
 - Muro de la Comunidad y agradecimientos
-- Dominio propio reupa.com.ar
+- Dominio propio (comadrear.com.ar o comadre.ar)
