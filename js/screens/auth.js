@@ -1,14 +1,14 @@
 // Bienvenida, ingreso con mail y primer perfil.
 import * as api from '../api.js';
-import { GOOGLE_ENABLED } from '../config.js';
+import { GOOGLE_ENABLED, INSTAGRAM } from '../config.js';
 import { BARRIOS } from '../constants.js';
-import { esc, icon, LOGO, toast, errMsg } from '../ui.js';
+import { esc, icon, LOGO, WORDMARK, toast, errMsg, instaLink } from '../ui.js';
 
 export async function login() {
   const html = `<main class="screen full center" style="gap:20px;padding-top:40px">
     <div class="welcome-logo">${LOGO}</div>
-    <div class="stack" style="gap:6px">
-      <h1 style="font-size:44px;font-weight:800;letter-spacing:-.5px;color:var(--ink2)">Re-UPA</h1>
+    <div class="stack" style="gap:6px;align-items:center">
+      <h1 style="margin:0">${WORDMARK(46)}</h1>
       <p style="font-size:20px;font-weight:700;color:var(--coral)">de mamá a mamá</p>
     </div>
     <p class="lead" style="max-width:320px">Alquilá, prestá o regalá los equipos que tu bebé ya no usa. Encontrá lo que necesitás cerca tuyo.</p>
@@ -17,7 +17,7 @@ export async function login() {
       <label class="field">Tu mail
         <input id="mail" type="email" inputmode="email" autocomplete="email" required placeholder="nombre@mail.com">
       </label>
-      <label class="check"><input id="soy" type="checkbox" required>Soy mamá y acepto los términos, la política de privacidad y las normas de seguridad de Re-UPA.</label>
+      <label class="check"><input id="soy" type="checkbox" required>Soy mamá y acepto los términos, la política de privacidad y las normas de seguridad de Co-madrear.</label>
       <button class="btn" id="b-mail">Entrar o crear cuenta</button>
     </form>
 
@@ -33,7 +33,10 @@ export async function login() {
     ${GOOGLE_ENABLED ? `<div class="row" style="width:100%;color:var(--muted);font-weight:600;font-size:13px"><span style="flex:1;height:1px;background:var(--line)"></span>o<span style="flex:1;height:1px;background:var(--line)"></span></div>
     <button class="btn light" id="b-google"><span aria-hidden="true" style="width:24px;height:24px;border-radius:12px;border:2px solid var(--muted);display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800">G</span>Continuar con Google</button>` : ''}
 
-    <p class="small" style="display:flex;align-items:center;gap:6px;color:var(--ink2);font-weight:700;margin-top:auto">${icon('leaf', 18)}Un planeta para nuestros hijos</p>
+    <div class="stack" style="gap:10px;align-items:center;margin-top:auto">
+      ${instaLink(INSTAGRAM)}
+      <p class="small" style="display:flex;align-items:center;gap:6px;color:var(--ink2);font-weight:700">${icon('leaf', 18)}Un planeta para nuestros hijos</p>
+    </div>
   </main>`;
 
   const mount = (r) => {
@@ -67,10 +70,10 @@ export async function login() {
 
 export async function onboarding(ctx) {
   const p = ctx.perfil || {};
-  const nombre = p.nombre_visible && p.nombre_visible !== 'Mamá Re-UPA' ? p.nombre_visible : '';
+  const nombre = p.nombre_visible && !/^Mamá (Co-madrear|Co-madrear)$/.test(p.nombre_visible) ? p.nombre_visible : '';
   const html = `<main class="screen full" style="padding-top:28px">
     <h1 class="h1">Sumate a la comunidad</h1>
-    <p class="lead">Re-UPA es una comunidad de mamás. Contanos cómo te llamás y por dónde estás, para mostrarte equipos cerca.</p>
+    <p class="lead">Co-madrear es una comunidad de mamás. Contanos cómo te llamás y por dónde estás, para mostrarte equipos cerca.</p>
     <form id="f" class="stack" style="gap:16px">
       <label class="field">¿Cómo querés que te vean las otras mamás?
         <input id="nombre" required maxlength="30" value="${esc(nombre)}" placeholder="Ej.: Sofía M.">
@@ -115,7 +118,7 @@ export async function onboarding(ctx) {
         await api.updateProfile(ctx.uid, { nombre_visible: nombreV, barrio });
         await api.setLocation(ctx.uid, lat, lng);
         await ctx.reloadProfile();
-        toast('¡Bienvenida a Re-UPA!');
+        toast('¡Bienvenida a Co-madrear!');
         ctx.go('/explorar');
       } catch (err) { toast(errMsg(err), 'error'); btn.disabled = false; }
     };

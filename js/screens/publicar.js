@@ -133,7 +133,7 @@ export async function form(ctx) {
       if (!v) return fail('Completá el valor de un equipo nuevo similar.');
       if (m.includes('alquiler')) {
         if (!d && !s && !me) return fail('Para alquilar, completá al menos un precio.');
-        if ([d, s, me].some((x) => x > v)) return fail('Un precio supera el valor del equipo nuevo. En Re-UPA un alquiler nunca puede costar más que comprarlo.');
+        if ([d, s, me].some((x) => x > v)) return fail('Un precio supera el valor del equipo nuevo. En Co-madrear un alquiler nunca puede costar más que comprarlo.');
       }
       const btn = $('#pub'); btn.disabled = true; btn.textContent = 'Subiendo fotos…';
       try {

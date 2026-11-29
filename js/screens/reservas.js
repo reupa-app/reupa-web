@@ -16,7 +16,7 @@ export async function list(ctx) {
   const pendingShared = shared.filter((r) => r.estado === 'pendiente').length;
 
   const card = (r) => {
-    const who = profs[st.tab === 'asked' ? r.proveedora_id : r.solicitante_id]?.nombre_visible || 'Mamá Re-UPA';
+    const who = profs[st.tab === 'asked' ? r.proveedora_id : r.solicitante_id]?.nombre_visible || 'Mamá Co-madrear';
     const isProv = st.tab === 'shared';
     const when = r.fecha_fin ? `del ${fecha(r.fecha_inicio)} al ${fecha(r.fecha_fin)}` : `desde el ${fecha(r.fecha_inicio)}`;
     const btns = [];

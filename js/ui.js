@@ -30,22 +30,21 @@ const P = {
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   leaf: '<path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19l7-7"/>',
   star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  insta: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="0.6" fill="currentColor"/>',
   trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>'
 };
 export const icon = (name, size = 22, extra = '') =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${P[name] || ''}</svg>`;
 
-export const LOGO = `<svg viewBox="0 0 120 120" fill="none" role="img" aria-label="Logo de Re-UPA">
-<path d="M60 12a48 48 0 0 1 46 34" stroke="#7E9C7A" stroke-width="7" stroke-linecap="round"/>
-<path d="M98 40l8 7 4-10" stroke="#7E9C7A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M108 66a48 48 0 0 1-62 41" stroke="#7E9C7A" stroke-width="7" stroke-linecap="round"/>
-<path d="M52 98l-7 10 11 3" stroke="#7E9C7A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M27 92A48 48 0 0 1 40 20" stroke="#7E9C7A" stroke-width="7" stroke-linecap="round"/>
-<path d="M33 24l9-5-2-10" stroke="#7E9C7A" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M34 62h52c0 14-11 22-26 22s-26-8-26-22z" fill="#E8826A"/>
-<path d="M36 62c0-14 10-24 24-24v24" fill="#F3B3A2"/>
-<path d="M40 84l-4 8M80 84l4 8" stroke="#E8826A" stroke-width="5" stroke-linecap="round"/>
+const MOISES = (w, h, label) => `<svg width="${w}" height="${h}" viewBox="0 0 200 160" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}>
+<path d="M20 72 L180 72 Q180 138 100 138 Q20 138 20 72 Z" fill="#E07A64"/>
+<path d="M20 72 Q20 22 84 14 L84 72 Z" fill="#6F9472"/>
+<circle cx="116" cy="60" r="14" fill="#F2C2B4"/>
+<path d="M44 152 Q100 166 156 152" fill="none" stroke="#6F9472" stroke-width="8" stroke-linecap="round"/>
 </svg>`;
+export const LOGO = MOISES(140, 112, 'Logo de Co-madrear: un moisés con capota');
+// Nombre de la marca con el moisés como guion: Co[moisés]madrear
+export const WORDMARK = (size = 44) => `<span class="wordmark" style="font-size:${size}px" aria-label="Co-madrear">Co${MOISES(Math.round(size * 0.85), Math.round(size * 0.68))}madrear</span>`;
 
 export function toast(msg, kind = 'ok') {
   const t = document.createElement('div');
@@ -93,3 +92,6 @@ export const photo = (fotos, cls = 'ph') => fotos && fotos.length
 export const stars = (avg, count) => count
   ? `<span class="stars">★ ${avg.toFixed(1).replace('.', ',')} <small>(${count})</small></span>`
   : '<span class="stars muted">Sin reseñas aún</span>';
+
+// Botón para seguir a la marca en Instagram
+export const instaLink = (user) => `<a class="insta" href="https://instagram.com/${user}" target="_blank" rel="noopener">${icon('insta', 20)}<span>Seguinos en Instagram <strong>@${user}</strong></span></a>`;
