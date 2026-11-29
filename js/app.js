@@ -16,6 +16,7 @@ const root = document.getElementById('app');
 const ROUTES = [
   [/^\/explorar$/, Explorar.list],
   [/^\/equipo\/([\w-]+)$/, Equipo.detail],
+  [/^\/enviada$/, Equipo.sent],
   [/^\/publicar$/, Publicar.form],
   [/^\/chats$/, Chat.list],
   [/^\/chat\/([\w-]+)$/, Chat.conversation],

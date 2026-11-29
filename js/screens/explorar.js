@@ -4,7 +4,8 @@ import { CATEGORIAS, ESTADOS_EQUIPO, label } from '../constants.js';
 import { RADIO_DEFAULT } from '../config.js';
 import { esc, icon, money, photo } from '../ui.js';
 
-const st = { cat: '', radio: RADIO_DEFAULT, idx: 0, items: null, key: '' };
+const st = { cat: '', mod: '', radio: RADIO_DEFAULT, idx: 0, items: null, key: '' };
+const MODS = [['', 'Todo'], ['alquiler', 'Alquiler'], ['prestamo', 'Préstamo'], ['regalo', 'Regalo']];
 
 const priceLine = (e) => {
   if (!e.modalidades.includes('alquiler')) return e.modalidades.includes('prestamo') ? 'Préstamo gratuito' : 'Regalo';
@@ -23,7 +24,8 @@ export async function list(ctx) {
     st.items = await api.nearby(p.lat_aprox, p.lng_aprox, st.radio, st.cat);
     st.key = key; st.idx = 0;
   }
-  const it = st.items[st.idx];
+  const items = st.mod ? st.items.filter((x) => x.modalidades.includes(st.mod)) : st.items;
+  const it = items[st.idx];
   const cats = [['', 'Todos'], ...CATEGORIAS];
 
   const card = it ? `
@@ -42,12 +44,12 @@ export async function list(ctx) {
       <button class="act" id="skip" aria-label="Descartar">${icon('x', 28)}</button>
       <a class="act like" href="#/equipo/${esc(it.id)}" aria-label="Me interesa">${icon('heart', 28)}</a>
     </div>
-    <p class="small" style="text-align:center">${st.idx + 1} de ${st.items.length} cerca tuyo</p>`
+    <p class="small" style="text-align:center">${st.idx + 1} de ${items.length} cerca tuyo</p>`
     : `<div class="empty">
         ${icon('search', 40)}
-        <h2 class="h2">${st.items.length ? '¡Ya viste todo lo cercano!' : 'Todavía no hay equipos acá'}</h2>
-        <p class="small">${st.items.length ? 'Volvé a verlos o ampliá la distancia.' : 'Probá con más distancia u otra categoría. Y si tenés algo que tu bebé ya no usa, ¡publicalo!'}</p>
-        ${st.items.length ? '<button class="btn sec sm" id="again">Ver de nuevo</button>' : ''}
+        <h2 class="h2">${items.length ? '¡Ya viste todo lo cercano!' : 'Todavía no hay equipos acá'}</h2>
+        <p class="small">${items.length ? 'Volvé a verlos o ampliá la distancia.' : 'Probá con más distancia, otra categoría u otra modalidad. Y si tenés algo que tu bebé ya no usa, ¡publicalo!'}</p>
+        ${items.length ? '<button class="btn sec sm" id="again">Ver de nuevo</button>' : ''}
         <a class="btn sm" href="#/publicar">Publicar un equipo</a>
       </div>`;
 
@@ -59,6 +61,9 @@ export async function list(ctx) {
         ${[2, 5, 10, 20].map((k) => `<option value="${k}" ${st.radio === k ? 'selected' : ''}>hasta ${k} km</option>`).join('')}
       </select>
     </div>
+    <div class="chips scroll" role="group" aria-label="Modalidad">
+      ${MODS.map(([k, l]) => `<button class="chip" data-mod="${k}" aria-pressed="${st.mod === k}">${l}</button>`).join('')}
+    </div>
     <div class="chips scroll" role="group" aria-label="Categorías">
       ${cats.map(([k, l]) => `<button class="chip" data-cat="${k}" aria-pressed="${st.cat === k}">${esc(l)}</button>`).join('')}
     </div>
@@ -67,6 +72,7 @@ export async function list(ctx) {
 
   const mount = (r) => {
     r.querySelectorAll('[data-cat]').forEach((b) => b.onclick = () => { st.cat = b.dataset.cat; ctx.refresh(); });
+    r.querySelectorAll('[data-mod]').forEach((b) => b.onclick = () => { st.mod = b.dataset.mod; st.idx = 0; ctx.refresh(); });
     r.querySelector('#radio').onchange = (e) => { st.radio = Number(e.target.value); ctx.refresh(); };
     const s = r.querySelector('#skip'); if (s) s.onclick = () => { st.idx++; ctx.refresh(); };
     const a = r.querySelector('#again'); if (a) a.onclick = () => { st.idx = 0; ctx.refresh(); };
