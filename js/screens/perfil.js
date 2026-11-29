@@ -43,6 +43,7 @@ export async function view(ctx) {
     </div>
     <a class="btn light sm" href="#/perfil/editar">Editar mi perfil y ubicación</a>
     <button class="btn light sm" id="out">Cerrar sesión</button>
+    <p class="small" style="text-align:center"><a href="#/legal/terminos">Términos</a> · <a href="#/legal/privacidad">Privacidad</a> · <a href="#/legal/normas">Normas de seguridad</a></p>
     <p class="small" style="display:flex;align-items:center;justify-content:center;gap:6px;color:var(--ink2);font-weight:700">${icon('leaf', 18)}Un planeta para nuestros hijos</p>
   </main>`;
 

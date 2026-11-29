@@ -9,6 +9,7 @@ import * as Chat from './screens/chat.js';
 import * as Reservas from './screens/reservas.js';
 import * as Pedidos from './screens/pedidos.js';
 import * as Perfil from './screens/perfil.js';
+import * as Legal from './screens/legal.js';
 
 const root = document.getElementById('app');
 
@@ -72,6 +73,10 @@ function currentPath() {
 export async function render() {
   const n = ++rendering;
   if (cleanup) { try { cleanup(); } catch (_) {} cleanup = null; }
+
+  // Las páginas legales se pueden leer sin haber entrado
+  const legal = currentPath().match(/^\/legal\/(terminos|privacidad|normas)$/);
+  if (legal) { await show(Legal.page, [legal[1]], 'none', n); return; }
 
   if (!ctx.session) { await show(Auth.login, [], 'none', n); return; }
   let loadErr = null;
