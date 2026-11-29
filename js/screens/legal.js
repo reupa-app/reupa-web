@@ -43,6 +43,8 @@ const PAGES = {
         <li>La app calcula un precio y un depósito sugeridos según lo que cargó quien publica. Si acuerdan algo distinto, es decisión de ustedes.</li>
         <li>Quien recibe un equipo se compromete a cuidarlo, usarlo según las instrucciones del fabricante y devolverlo en el plazo y estado acordados.</li>
         <li>Si un equipo se daña o se pierde, lo resuelven entre las dos; el depósito sirve para eso. Si no llegan a un acuerdo, podés escribirnos y vamos a tratar de ayudar, pero no somos responsables de cubrir el daño.</li>
+        <li><strong>El préstamo y el regalo son siempre gratuitos.</strong> No se puede cobrar nada por un equipo publicado como préstamo o regalo.</li>
+        <li>Toda la comunicación se hace por el chat de Co-madrear. No se puede pedir ni compartir teléfono, mail, dirección, redes sociales ni datos bancarios para seguir el acuerdo por fuera de la app.</li>
       </ul>
 
       <h2 class="h3">6. Comisión</h2>
@@ -52,7 +54,7 @@ const PAGES = {
       <p>Esperamos trato respetuoso en el chat, en las reseñas y en los encuentros. No se permite acosar, discriminar, engañar, hacer spam ni usar la app para vender productos de forma comercial. Las reseñas tienen que ser honestas y sobre una experiencia real.</p>
 
       <h2 class="h3">8. Suspensión de cuentas</h2>
-      <p>Podemos suspender o cerrar una cuenta que no cumpla estos términos o las normas de seguridad, o que ponga en riesgo a otras mamás. También podés cerrar tu cuenta cuando quieras escribiéndonos a ${mail}.</p>
+      <p>Si una cuenta no cumple estos términos o las normas de seguridad, actuamos de forma gradual: primero un aviso, después la pérdida de beneficios (como la insignia Fundadora o Embajadora) y, si se repite, la suspensión. Ante algo grave, que ponga en riesgo a otras mamás o a sus bebés, podemos suspender la cuenta de inmediato. También podés cerrar tu cuenta cuando quieras escribiéndonos a ${mail}.</p>
 
       <h2 class="h3">9. Responsabilidad</h2>
       <p>Hacemos lo posible para que Co-madrear funcione bien y sea segura, pero no podemos garantizar que esté siempre disponible ni sin errores. Como no revisamos los equipos ni participamos de las entregas, cada usuaria es responsable de lo que publica, de los equipos que entrega o recibe y de los acuerdos que hace. Nada de esto limita los derechos que te da la Ley de Defensa del Consumidor (Ley 24.240).</p>
@@ -89,6 +91,7 @@ const PAGES = {
         <li>Para avisarte cosas importantes de tu cuenta o de cambios en la app.</li>
       </ul>
       <p><strong>No vendemos ni alquilamos tus datos</strong>, y no los usamos para publicidad de terceros.</p>
+      <p>Con la información de las reservas (por ejemplo, cuánto dura un modelo de cochecito o cómo lo califican quienes lo usaron) armamos <strong>estadísticas anónimas y agregadas</strong>, que no permiten identificar a nadie. Las usamos para mostrar el impacto de la comunidad y la calidad de los equipos, y más adelante podríamos compartirlas con marcas o aseguradoras.</p>
 
       <h2 class="h3">4. Quién más los ve</h2>
       <ul>
