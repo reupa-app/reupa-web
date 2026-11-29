@@ -1,13 +1,22 @@
 // Perfil: datos públicos, insignia Fundadora, mis equipos y edición.
 import * as api from '../api.js';
 import { BARRIOS, MODALIDADES, label } from '../constants.js';
-import { esc, icon, toast, errMsg, initial, photo, stars, instaLink } from '../ui.js';
+import { esc, icon, toast, errMsg, initial, photo, stars, instaLink, fecha } from '../ui.js';
 import { INSTAGRAM } from '../config.js';
 import { invalidate } from './explorar.js';
 
 export async function view(ctx) {
   const p = ctx.perfil;
-  const [equipos, rat] = await Promise.all([api.myEquipos(ctx.uid), api.rating(ctx.uid)]);
+  const [equipos, rat, reservas] = await Promise.all([api.myEquipos(ctx.uid), api.rating(ctx.uid), api.myReservas()]);
+  const hechas = reservas.filter((x) => ['aceptada', 'en_curso', 'finalizada'].includes(x.estado)).length;
+  // Estado de cada equipo según su reserva activa (si tiene)
+  const VERBO = { alquiler: 'Alquilado', prestamo: 'Prestado', regalo: 'Regalado' };
+  const estadoDe = (e) => {
+    const r = reservas.find((x) => x.equipo_id === e.id && x.proveedora_id === ctx.uid && ['aceptada', 'en_curso'].includes(x.estado));
+    if (!r) return e.disponible ? 'Disponible' : 'Pausado';
+    if (r.estado === 'aceptada') return `Reservado desde el ${fecha(r.fecha_inicio)}`;
+    return VERBO[r.modalidad] + (r.fecha_fin ? ` hasta el ${fecha(r.fecha_fin)}` : '');
+  };
   const html = `<main class="screen">
     <div class="row" style="gap:14px">
       <span class="avatar lg">${initial(p.nombre_visible)}</span>
@@ -20,6 +29,11 @@ export async function view(ctx) {
         </div>
       </div>
     </div>
+    <div class="grid3">
+      <div class="card stat"><strong>${equipos.length}</strong><span>Equipos publicados</span></div>
+      <div class="card stat"><strong>${hechas}</strong><span>Préstamos y alquileres</span></div>
+      <div class="card stat"><strong>${rat.count ? rat.avg.toFixed(1).replace('.', ',') : '–'}</strong><span>Calificación</span></div>
+    </div>
     <div class="grid2">
       <a class="btn sec sm" href="#/reservas">${icon('cal', 20)}Mis reservas</a>
       <a class="btn sec sm" href="#/chats">${icon('chat', 20)}Mensajes</a>
@@ -30,7 +44,7 @@ export async function view(ctx) {
       <a class="thumb" href="#/equipo/${esc(e.id)}">${photo(e.fotos)}</a>
       <div class="stack" style="gap:2px;flex:1;min-width:0">
         <a href="#/equipo/${esc(e.id)}" style="font-weight:800;color:inherit;text-decoration:none">${esc(e.titulo)}</a>
-        <span class="small">${e.modalidades.map((m) => label(MODALIDADES, m)).join(' · ')} · ${e.disponible ? 'Visible' : 'Pausado'}</span>
+        <span class="small">${e.modalidades.map((m) => label(MODALIDADES, m)).join(' · ')} · ${esc(estadoDe(e))}</span>
       </div>
       <button class="chip" data-toggle="${e.id}" data-on="${e.disponible}" style="min-height:40px">${e.disponible ? 'Pausar' : 'Activar'}</button>
       <button class="round" data-del="${e.id}" aria-label="Borrar ${esc(e.titulo)}" style="background:var(--bg)">${icon('trash', 20)}</button>
@@ -43,6 +57,7 @@ export async function view(ctx) {
     </div>
     <a class="btn light sm" href="#/perfil/editar">Editar mi perfil y ubicación</a>
     <button class="btn light sm" id="out">Cerrar sesión</button>
+    <p class="small" style="text-align:center"><a href="#/legal/terminos">Términos</a> · <a href="#/legal/privacidad">Privacidad</a> · <a href="#/legal/normas">Normas de seguridad</a></p>
     <p class="small" style="display:flex;align-items:center;justify-content:center;gap:6px;color:var(--ink2);font-weight:700">${icon('leaf', 18)}Un planeta para nuestros hijos</p>
   </main>`;
 

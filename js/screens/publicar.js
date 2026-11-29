@@ -5,13 +5,14 @@ import { esc, icon, money, toast, errMsg, compressImage } from '../ui.js';
 import { invalidate } from './explorar.js';
 
 const MAX_FOTOS = 6;
+const MIN_FOTOS = 3;
 
 export async function form(ctx) {
   const html = `<main class="screen">
     <h1 class="h1">Publicar un equipo</h1>
     <form id="f" class="stack" style="gap:18px" novalidate>
       <div class="stack" style="gap:8px">
-        <span class="h3">Fotos <span class="small">(hasta ${MAX_FOTOS})</span></span>
+        <span class="h3">Fotos <span class="small">(mínimo ${MIN_FOTOS}, hasta ${MAX_FOTOS})</span></span>
         <div class="photos" id="photos"></div>
         <span class="hint">Mostralo bien: de frente, de costado y algún detalle. Sin caras de chicos.</span>
       </div>
@@ -129,7 +130,7 @@ export async function form(ctx) {
       const m = mods(), v = num('#valor'), d = num('#dia'), s = num('#sem'), me = num('#mes');
       if (titulo.length < 3) return fail('Poné un título (mínimo 3 letras).');
       if (!categoria) return fail('Elegí una categoría.');
-      if (!fotos.length) return fail('Agregá al menos una foto.');
+      if (fotos.length < MIN_FOTOS) return fail(`Agregá al menos ${MIN_FOTOS} fotos: de frente, de costado y algún detalle. Te faltan ${MIN_FOTOS - fotos.length}.`);
       if (!v) return fail('Completá el valor de un equipo nuevo similar.');
       if (m.includes('alquiler')) {
         if (!d && !s && !me) return fail('Para alquilar, completá al menos un precio.');

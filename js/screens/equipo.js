@@ -5,7 +5,8 @@ import { esc, icon, money, toast, errMsg, initial, stars, isoDate, addDays, fech
 
 const DURS = [
   ['3d', '3 días', 'd', 3], ['1s', '1 semana', 's', 1], ['2s', '2 semanas', 's', 2],
-  ['1m', '1 mes', 'm', 1], ['3m', '3 meses', 'm', 3], ['6m', '6 meses', 'm', 6]
+  ['1m', '1 mes', 'm', 1], ['3m', '3 meses', 'm', 3], ['6m', '6 meses', 'm', 6],
+  ['12m', '12 meses', 'm', 12]
 ];
 const DAYS = { d: 1, s: 7, m: 30 };
 
@@ -17,6 +18,7 @@ function costOf(e, unit, n) {
 }
 
 const st = { id: null, mod: null, dur: null, inicio: null };
+let lastSent = null; // datos para la pantalla "¡Solicitud enviada!"
 
 export async function detail(ctx, id) {
   const e = await api.getEquipo(id);
@@ -117,10 +119,34 @@ export async function detail(ctx, id) {
           ? `¡Hola! Te envié una solicitud de alquiler por ${dur.l}, desde el ${fecha(st.inicio)}.`
           : `¡Hola! Te envié una solicitud de ${st.mod === 'prestamo' ? 'préstamo' : 'regalo'}, desde el ${fecha(st.inicio)}.`;
         await api.sendMessage(c.id, ctx.uid, txt);
-        toast(`¡Solicitud enviada a ${prov.nombre_visible}!`);
-        ctx.go('/chat/' + c.id);
+        lastSent = { prov: prov.nombre_visible, titulo: e.titulo, convId: c.id, mod: st.mod };
+        ctx.go('/enviada');
       } catch (err) { toast(errMsg(err), 'error'); req.disabled = false; req.textContent = cta; }
     };
   };
   return { html, mount, chrome: 'none' };
+}
+
+// Confirmación después de pedir un equipo: qué pasa ahora.
+export async function sent(ctx) {
+  if (!lastSent) { ctx.go('/explorar'); return { html: '' }; }
+  const { prov, titulo, convId, mod } = lastSent;
+  const pasos = [
+    `${esc(prov)} confirma tu solicitud.`,
+    'Coordinan el encuentro por el chat de Co-madrear.',
+    'Se encuentran en un lugar público y revisan el equipo juntas.',
+    mod === 'regalo' ? '¡Listo! Y cuando ya no lo uses, pasalo a otra mamá.'
+      : `Cuando termines, se lo devolvés a ${esc(prov)}${mod === 'alquiler' ? ' y te devuelve el depósito' : ''}.`
+  ];
+  const html = `<main class="screen full center" style="gap:18px;text-align:center">
+    <span class="done-check">${icon('check', 44)}</span>
+    <h1 class="h1">¡Solicitud enviada!</h1>
+    <p class="lead">${esc(prov)} recibió tu pedido de <strong>${esc(titulo)}</strong>.</p>
+    <div class="card" style="text-align:left">
+      <ol class="steps">${pasos.map((p) => `<li>${p}</li>`).join('')}</ol>
+    </div>
+    <a class="btn sec" href="#/chat/${esc(convId)}">${icon('chat', 20)}Abrir el chat</a>
+    <a class="btn" href="#/explorar">Seguir explorando</a>
+  </main>`;
+  return { html, chrome: 'none' };
 }

@@ -17,7 +17,7 @@ export async function login() {
       <label class="field">Tu mail
         <input id="mail" type="email" inputmode="email" autocomplete="email" required placeholder="nombre@mail.com">
       </label>
-      <label class="check"><input id="soy" type="checkbox" required>Soy mamá y acepto los términos, la política de privacidad y las normas de seguridad de Co-madrear.</label>
+      <label class="check"><input id="soy" type="checkbox" required><span>Soy mamá y acepto los <a href="#/legal/terminos">términos</a>, la <a href="#/legal/privacidad">política de privacidad</a> y las <a href="#/legal/normas">normas de seguridad</a> de Co-madrear.</span></label>
       <button class="btn" id="b-mail">Entrar o crear cuenta</button>
     </form>
 
