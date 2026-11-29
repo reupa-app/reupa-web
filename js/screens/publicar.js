@@ -45,7 +45,7 @@ export async function form(ctx) {
 
       <label class="field">Valor de un equipo nuevo similar
         <input id="valor" inputmode="numeric" placeholder="$ 0">
-        <span class="hint">Sirve para el tope del alquiler y para calcular el depósito.</span>
+        <span class="hint" id="valor-hint">Sirve para el tope del alquiler y para calcular el depósito.</span>
       </label>
 
       <div class="stack" id="precios" style="gap:10px">
@@ -100,6 +100,9 @@ export async function form(ctx) {
       const m = mods();
       $('#precios').style.display = m.includes('alquiler') ? 'flex' : 'none';
       $('#dep').style.display = m.includes('alquiler') || m.includes('prestamo') ? 'flex' : 'none';
+      $('#valor-hint').textContent = m.includes('alquiler') ? 'Sirve para el tope del alquiler y para calcular el depósito.'
+        : m.includes('prestamo') ? 'Sirve para calcular el depósito.'
+        : 'Nos sirve para calcular cuánto ahorran las mamás de la comunidad. Un número aproximado alcanza.';
       const v = num('#valor'), pct = Number($('#pct').value);
       $('#dep-v').textContent = pct + '% del valor nuevo' + (v ? ' · ' + money(v * pct / 100) : '');
       $('#tope').textContent = v ? `Tope: el cobro total de un alquiler nunca va a superar ${money(v)}, aunque dure muchos meses.` : 'Completá al menos un precio. Ninguno puede superar el valor del equipo nuevo.';
