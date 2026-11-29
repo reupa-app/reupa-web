@@ -18,5 +18,7 @@ Web app (instalable en el celular) para alquilar, prestar o regalar equipos para
 ## Pendiente (próximas etapas)
 - Login con Google
 - Pago dentro de la app (Mercado Pago)
+- Puntos HOP: dejar y retirar equipos en puntos de retiro, sin encontrarse en persona
+- Seguro embebido: cobertura por daño o robo del equipo incluida en cada reserva
 - Muro de la Comunidad y agradecimientos
 - Dominio propio: comadre.ar (configurado en GitHub Pages, esperando que los DNS respondan)
