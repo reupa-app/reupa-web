@@ -4,6 +4,7 @@ Web app (instalable en el celular) para alquilar, prestar o regalar equipos para
 
 - Sin instalación ni compilación: HTML, CSS y JavaScript.
 - Datos, login y fotos: Supabase (proyecto "Reupa").
+- Ingreso con código por mail, enviado desde hola@comadre.ar.
 - Publicada con GitHub Pages.
 
 ## Estructura
@@ -15,8 +16,7 @@ Web app (instalable en el celular) para alquilar, prestar o regalar equipos para
 - `manifest.webmanifest`, `sw.js`, `icons/`: para instalarla como app
 
 ## Pendiente (próximas etapas)
-- Código de 6 dígitos por mail con la marca (requiere servicio de mail propio, ej. Resend)
 - Login con Google
 - Pago dentro de la app (Mercado Pago)
 - Muro de la Comunidad y agradecimientos
-- Dominio propio (comadrear.com.ar o comadre.ar)
+- Dominio propio: comadre.ar (configurado en GitHub Pages, esperando que los DNS respondan)
