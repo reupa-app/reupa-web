@@ -89,8 +89,9 @@ export async function edit(ctx) {
     let coords = null;
     r.querySelector('#geo').onclick = () => {
       const s = r.querySelector('#geo-st');
+      if (!navigator.geolocation) { s.textContent = 'Tu navegador no permite compartir la ubicación. Se usa el centro de tu barrio.'; return; }
       s.textContent = 'Buscando tu ubicación…';
-      navigator.geolocation?.getCurrentPosition(
+      navigator.geolocation.getCurrentPosition(
         (pos) => { coords = [pos.coords.latitude, pos.coords.longitude]; s.textContent = 'Ubicación lista. Tocá Guardar.'; },
         () => { s.textContent = 'No pudimos obtenerla. Se usa el centro de tu barrio.'; });
     };

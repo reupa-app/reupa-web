@@ -24,7 +24,7 @@ export async function login() {
     <form id="f-code" class="stack" style="width:100%;text-align:left;display:none">
       <div class="info">${icon('chat', 20)}<span id="sent-msg"></span></div>
       <label class="field">¿Te llegó un código? Escribilo acá
-        <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="123456">
+        <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="12345678">
       </label>
       <button class="btn" id="b-code">Confirmar código</button>
       <button type="button" class="link" id="b-other">Usar otro mail</button>
@@ -48,7 +48,7 @@ export async function login() {
       const b = r.querySelector('#b-mail'); b.disabled = true; b.textContent = 'Enviando…';
       try {
         await api.sendLogin(email);
-        r.querySelector('#sent-msg').innerHTML = `Te mandamos un mail a <strong>${esc(email)}</strong>. Abrilo desde este celular y tocá el link para entrar. Si no lo ves, revisá Spam o Promociones.`;
+        r.querySelector('#sent-msg').innerHTML = `Te mandamos un mail a <strong>${esc(email)}</strong>. Copiá el código que te llegó y escribilo acá abajo. Si no lo ves, revisá Spam o Promociones.`;
         fMail.style.display = 'none'; fCode.style.display = 'flex';
       } catch (err) { toast(errMsg(err), 'error'); }
       b.disabled = false; b.textContent = 'Entrar o crear cuenta';
@@ -56,7 +56,7 @@ export async function login() {
     fCode.onsubmit = async (e) => {
       e.preventDefault();
       const code = r.querySelector('#code').value.replace(/\D/g, '');
-      if (code.length < 6) { toast('El código tiene 6 dígitos', 'error'); return; }
+      if (code.length < 6) { toast('Revisá el código: tiene que tener todos los números del mail', 'error'); return; }
       const b = r.querySelector('#b-code'); b.disabled = true;
       try { await api.verifyCode(email, code); } // al entrar, la sesión cambia y la app se redibuja sola
       catch (err) { toast('Código incorrecto o vencido', 'error'); b.disabled = false; }
