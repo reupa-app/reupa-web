@@ -22,7 +22,7 @@ export async function detail(ctx, id) {
   const e = await api.getEquipo(id);
   if (!e) return { html: `<main class="screen center"><div class="empty"><h2 class="h2">Este equipo ya no está publicado</h2><a class="btn sm" href="#/explorar">Volver a explorar</a></div></main>` };
   const [profs, rat] = await Promise.all([api.profilesByIds([e.proveedora_id]), api.rating(e.proveedora_id)]);
-  const prov = profs[e.proveedora_id] || { nombre_visible: 'Mamá Re-UPA' };
+  const prov = profs[e.proveedora_id] || { nombre_visible: 'Mamá Co-madrear' };
   const mine = e.proveedora_id === ctx.uid;
 
   if (st.id !== id) { st.id = id; st.mod = e.modalidades[0]; st.dur = null; st.inicio = isoDate(addDays(new Date(), 1)); }
@@ -85,12 +85,12 @@ export async function detail(ctx, id) {
       ${deposito ? `<div class="line"><span>Depósito (${e.deposito_pct}% del valor nuevo)</span><strong>${money(deposito)}</strong></div>
         <p class="small">Se devuelve completo cuando las dos confirman la devolución.</p>` : ''}
       ${!isRent && !deposito ? '<p class="small">Es un regalo: no hay pago ni depósito. ¡Que siga circulando!</p>' : ''}
-      <div class="line"><span>Comisión Re-UPA</span><strong style="color:var(--green)">$ 0 · etapa de lanzamiento</strong></div>
+      <div class="line"><span>Comisión Co-madrear</span><strong style="color:var(--green)">$ 0 · etapa de lanzamiento</strong></div>
     </div>
 
     <button class="btn" id="req">${cta}</button>
     <button class="btn sec" id="ask">${icon('chat', 20)}Consultar por chat</button>
-    <div class="info">${icon('shield', 20)}<span>Coordinen la entrega por el chat de Re-UPA y encuéntrense en un lugar público. El pago dentro de la app llega en la próxima etapa: por ahora se acuerda en el encuentro.</span></div>`}
+    <div class="info">${icon('shield', 20)}<span>Coordinen la entrega por el chat de Co-madrear y encuéntrense en un lugar público. El pago dentro de la app llega en la próxima etapa: por ahora se acuerda en el encuentro.</span></div>`}
   </main>`;
 
   const mount = (r) => {

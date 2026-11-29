@@ -1,7 +1,8 @@
 // Perfil: datos públicos, insignia Fundadora, mis equipos y edición.
 import * as api from '../api.js';
 import { BARRIOS, MODALIDADES, label } from '../constants.js';
-import { esc, icon, toast, errMsg, initial, photo, stars } from '../ui.js';
+import { esc, icon, toast, errMsg, initial, photo, stars, instaLink } from '../ui.js';
+import { INSTAGRAM } from '../config.js';
 import { invalidate } from './explorar.js';
 
 export async function view(ctx) {
@@ -35,6 +36,11 @@ export async function view(ctx) {
       <button class="round" data-del="${e.id}" aria-label="Borrar ${esc(e.titulo)}" style="background:var(--bg)">${icon('trash', 20)}</button>
     </div>`).join('') : `<div class="empty"><p class="small">Todavía no publicaste nada. ¿Hay algo que tu bebé ya no use?</p><a class="btn sm" href="#/publicar">Publicar un equipo</a></div>`}
 
+    <div class="card" style="align-items:center;text-align:center;background:var(--coral-l)">
+      <p style="font-weight:800;color:var(--coral-ink)">Contale a otras mamás</p>
+      <p class="small" style="color:var(--coral-ink)">Novedades, equipos destacados e historias de la comunidad.</p>
+      ${instaLink(INSTAGRAM)}
+    </div>
     <a class="btn light sm" href="#/perfil/editar">Editar mi perfil y ubicación</a>
     <button class="btn light sm" id="out">Cerrar sesión</button>
     <p class="small" style="display:flex;align-items:center;justify-content:center;gap:6px;color:var(--ink2);font-weight:700">${icon('leaf', 18)}Un planeta para nuestros hijos</p>

@@ -8,7 +8,7 @@ export async function list(ctx) {
   const convs = await api.conversations();
   const profs = await api.profilesByIds(convs.map((c) => other(c, ctx.uid)));
   const items = convs.map((c) => {
-    const p = profs[other(c, ctx.uid)] || { nombre_visible: 'Mamá Re-UPA' };
+    const p = profs[other(c, ctx.uid)] || { nombre_visible: 'Mamá Co-madrear' };
     const unread = c.msgs.filter((m) => !m.leido && m.autora_id !== ctx.uid).length;
     return `<a class="card" href="#/chat/${esc(c.id)}" style="flex-direction:row;align-items:center;gap:12px;text-decoration:none;color:inherit">
       <span class="avatar">${initial(p.nombre_visible)}</span>
@@ -34,7 +34,7 @@ export async function conversation(ctx, id) {
   if (!c) return { html: '<main class="screen center"><div class="empty"><h2 class="h2">Esta conversación no existe</h2><a class="btn sm" href="#/chats">Ver mensajes</a></div></main>' };
   const otherId = other(c, ctx.uid);
   const profs = await api.profilesByIds([otherId]);
-  const p = profs[otherId] || { nombre_visible: 'Mamá Re-UPA' };
+  const p = profs[otherId] || { nombre_visible: 'Mamá Co-madrear' };
 
   const html = `<div style="display:flex;flex-direction:column;min-height:100dvh">
     <header class="chat-head">

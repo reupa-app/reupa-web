@@ -1,6 +1,6 @@
-// Re-UPA · arranque, sesión y navegación entre pantallas.
+// Co-madrear · arranque, sesión y navegación entre pantallas.
 import * as api from './api.js';
-import { esc, icon, LOGO, toast, errMsg } from './ui.js';
+import { esc, icon, WORDMARK, toast, errMsg } from './ui.js';
 import * as Auth from './screens/auth.js';
 import * as Explorar from './screens/explorar.js';
 import * as Equipo from './screens/equipo.js';
@@ -49,7 +49,7 @@ function loading() {
 function topbar(path) {
   const zona = ctx.perfil?.barrio ? esc(ctx.perfil.barrio) : 'Mi zona';
   return `<header class="topbar">
-    <a class="brand" href="#/explorar">${LOGO}<span>Re-UPA</span></a>
+    <a class="brand" href="#/explorar">${WORDMARK(24)}</a>
     <div class="top-actions">
       <a class="pill" href="#/perfil/editar">${icon('pin', 16)}${zona}</a>
       <a class="round" href="#/chats" aria-label="Mensajes${ctx.unread ? ', ' + ctx.unread + ' sin leer' : ''}">${icon('chat')}
@@ -74,8 +74,19 @@ export async function render() {
   if (cleanup) { try { cleanup(); } catch (_) {} cleanup = null; }
 
   if (!ctx.session) { await show(Auth.login, [], 'none', n); return; }
-  if (!ctx.perfil) { loading(); try { await ctx.reloadProfile(); } catch (e) { toast(errMsg(e), 'error'); } }
+  let loadErr = null;
+  if (!ctx.perfil) { loading(); try { await ctx.reloadProfile(); } catch (e) { loadErr = e; } }
   if (n !== rendering) return;
+  if (!ctx.perfil) {
+    root.innerHTML = `<main class="screen full center" style="gap:16px">
+      <h1 class="h2">No pudimos cargar tu perfil</h1>
+      <p class="err">${esc(loadErr ? errMsg(loadErr) : 'Tu perfil todavía no existe en la base de datos.')}</p>
+      <button class="btn" id="retry">Reintentar</button>
+      <button class="btn light" id="out">Cerrar sesión</button></main>`;
+    root.querySelector('#retry').onclick = () => render();
+    root.querySelector('#out').onclick = () => api.logout();
+    return;
+  }
   if (ctx.perfil && (!ctx.perfil.barrio || ctx.priv?.lat == null)) { await show(Auth.onboarding, [], 'none', n); return; }
 
   const path = currentPath();
@@ -111,7 +122,7 @@ async function boot() {
     await api.init();
     ctx.session = await api.session();
   } catch (e) {
-    root.innerHTML = `<main class="screen center"><p class="err">No pudimos conectar con Re-UPA. ${esc(errMsg(e))}</p></main>`;
+    root.innerHTML = `<main class="screen center"><p class="err">No pudimos conectar con Co-madrear. ${esc(errMsg(e))}</p></main>`;
     return;
   }
   ctx.uid = ctx.session?.user?.id || null;
