@@ -132,8 +132,8 @@ export async function setReservaEstado(id, estado) {
 export async function myReviews(uid) {
   return ok(await sb.from('resenas').select('reserva_id').eq('autora_id', uid));
 }
-export async function createReview(reservaId, uid, puntaje, comentario) {
-  ok(await sb.from('resenas').insert({ reserva_id: reservaId, autora_id: uid, destinataria_id: uid, puntaje, comentario: comentario || null }));
+export async function createReview(reservaId, uid, destinatariaId, puntaje, comentario) {
+  ok(await sb.from('resenas').insert({ reserva_id: reservaId, autora_id: uid, destinataria_id: destinatariaId, puntaje, comentario: comentario || null }));
 }
 
 // ---------- Pedidos ----------

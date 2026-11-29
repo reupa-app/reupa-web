@@ -37,7 +37,7 @@ export async function list(ctx) {
       </div>
       ${btns.length ? `<div class="grid2" style="${btns.length === 1 ? 'grid-template-columns:1fr' : ''}">${btns.map(([e, l, k]) =>
         `<button class="btn sm ${k}" data-id="${r.id}" data-estado="${e}">${l}</button>`).join('')}</div>` : ''}
-      ${canReview ? `<form class="stack review" data-id="${r.id}" style="background:var(--coral-l);border-radius:12px;padding:10px 12px;gap:8px">
+      ${canReview ? `<form class="stack review" data-id="${r.id}" data-to="${isProv ? r.solicitante_id : r.proveedora_id}" style="background:var(--coral-l);border-radius:12px;padding:10px 12px;gap:8px">
         <span style="font-weight:800;color:var(--coral-ink)">¿Cómo fue con ${esc(who)}?</span>
         <div class="row" style="gap:6px" role="radiogroup" aria-label="Puntaje">${[1, 2, 3, 4, 5].map((n) =>
           `<button type="button" class="round" data-star="${n}" aria-label="${n} de 5" style="border-radius:10px;color:var(--coral)">${icon('star', 24)}</button>`).join('')}</div>
@@ -81,7 +81,7 @@ export async function list(ctx) {
         e.preventDefault();
         if (!n) return;
         send.disabled = true;
-        try { await api.createReview(f.dataset.id, ctx.uid, n, f.elements.c.value.trim()); toast('¡Gracias por tu reseña!'); ctx.refresh(); }
+        try { await api.createReview(f.dataset.id, ctx.uid, f.dataset.to, n, f.elements.c.value.trim()); toast('¡Gracias por tu reseña!'); ctx.refresh(); }
         catch (err) { toast(errMsg(err), 'error'); send.disabled = false; }
       };
     });
