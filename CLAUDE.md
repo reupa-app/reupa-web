@@ -48,6 +48,7 @@ Pendiente del prototipo/MVP, en orden sugerido:
 1. Necesitan cambios en Supabase: características por tipo de equipo ("Lo que ofrece este equipo"),
    pestaña Comunidad (impacto, Embajadora, muro de agradecimientos, padrinazgo "próximamente"),
    campos de butacas, marca/modelo/rango de edad, botón de reportar y bloquear.
+   Pedidos: poder elegir varias modalidades (no varias categorías); marcar las tres = "cualquiera", así que se quita ese botón.
 2. Servicios externos: Mercado Pago (pago y depósito retenido), verificación por SMS e identidad.
 3. Checklist con fotos, recordatorios, reseñas separadas de proveedora y equipo, historial del equipo, panel de administración.
 
