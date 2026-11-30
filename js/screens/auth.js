@@ -12,6 +12,19 @@ export const debeElegirPassword = () => { try { return localStorage.getItem(FLAG
 
 const st = { modo: 'entrar' }; // entrar | crear | olvide
 
+// Navegadores de adentro de Instagram, Facebook, TikTok, etc.: recargan la página al ir al mail y volver
+const ua = typeof navigator !== 'undefined' ? navigator.userAgent || '' : '';
+const enAppSocial = /Instagram|FBAN|FBAV|FB_IAB|Messenger|TikTok|musical_ly|BytedanceWebview|Line\//i.test(ua);
+const esAndroid = /Android/i.test(ua);
+const avisoAppSocial = () => !enAppSocial ? '' : `<div class="info coral" style="width:100%;text-align:left;flex-direction:column;gap:8px">
+    <span><strong>Abriste Co-madrear desde una red social.</strong> Para ingresar sin problemas, abrila en ${esAndroid ? 'Chrome' : 'Safari'}:
+    tocá <strong>⋯</strong> (arriba a la derecha) y elegí <strong>“Abrir en el navegador”</strong>${esAndroid ? '' : ' o “Abrir en Safari”'}.</span>
+    <div class="row" style="gap:8px;flex-wrap:wrap">
+      ${esAndroid ? '<a class="btn sm" style="width:auto" href="intent://comadre.ar#Intent;scheme=https;package=com.android.chrome;end">Abrir en Chrome</a>' : ''}
+      <button type="button" class="btn sm light" style="width:auto" id="b-copiar">Copiar el link</button>
+    </div>
+  </div>`;
+
 // Código pedido y todavía sin usar: sobrevive a recargar o cerrar la página (vence en 1 hora)
 const PEND = 'comadrear_codigo_pendiente';
 const guardarPendiente = (email, modo) => { try { localStorage.setItem(PEND, JSON.stringify({ email, modo, t: Date.now() })); } catch (_) {} };
@@ -32,6 +45,7 @@ export async function login() {
       <p style="font-size:20px;font-weight:700;color:var(--coral)">de mamá a mamá</p>
     </div>
     <p class="lead" style="max-width:320px">Alquilá, prestá, regalá o vendé los equipos que tu bebé ya no usa. Encontrá lo que necesitás cerca tuyo.</p>
+    ${avisoAppSocial()}
 
     <div class="seg" role="tablist" aria-label="Ingresar o crear cuenta" style="width:100%">
       <button role="tab" data-modo="entrar" aria-selected="${st.modo !== 'crear'}">Ingresar</button>
@@ -89,6 +103,11 @@ export async function login() {
       mostrarCodigo(`Ya te mandamos un código a <strong>${esc(email)}</strong>. Escribilo acá abajo. Si no lo ves, revisá Spam o Promociones.`);
     }
     const redibujar = () => { const m = r.querySelector('#mail').value; const v = login(); v.then((x) => { r.innerHTML = x.html; x.mount(r); r.querySelector('#mail').value = m; }); };
+    const copiar = r.querySelector('#b-copiar');
+    if (copiar) copiar.onclick = async () => {
+      try { await navigator.clipboard.writeText('https://comadre.ar'); toast('Link copiado. Pegalo en Safari o Chrome.'); }
+      catch (_) { toast('Copiá esta dirección: comadre.ar', 'error'); }
+    };
     r.querySelectorAll('[data-modo]').forEach((b) => b.onclick = () => { st.modo = b.dataset.modo; redibujar(); });
 
     fMail.onsubmit = async (e) => {
