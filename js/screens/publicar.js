@@ -1,6 +1,6 @@
 // Publicar un equipo: fotos, datos, modalidades, precios con tope y depósito.
 import * as api from '../api.js';
-import { CATEGORIAS, ESTADOS_EQUIPO, MODALIDADES } from '../constants.js';
+import { CATEGORIAS, ESTADOS_EQUIPO, MODALIDADES, CARACTERISTICAS, CARACTERISTICAS_GENERALES, GUIA_FOTOS, EDADES } from '../constants.js';
 import { esc, icon, money, toast, errMsg, compressImage } from '../ui.js';
 import { invalidate } from './explorar.js';
 
@@ -14,7 +14,7 @@ export async function form(ctx) {
       <div class="stack" style="gap:8px">
         <span class="h3">Fotos <span class="small">(mínimo ${MIN_FOTOS}, hasta ${MAX_FOTOS})</span></span>
         <div class="photos" id="photos"></div>
-        <span class="hint">Mostralo bien: de frente, de costado y algún detalle. Sin caras de chicos.</span>
+        <span class="hint" id="guia">Mostralo bien: de frente, de costado y algún detalle. Luz natural, fondo liso, fotos propias. Sin caras de chicos.</span>
       </div>
 
       <label class="field">Título
@@ -28,13 +28,41 @@ export async function form(ctx) {
         </select>
       </label>
 
+      <div class="grid2">
+        <label class="field">Marca<input id="marca" maxlength="60" placeholder="Ej.: Avanti"></label>
+        <label class="field">Modelo<input id="modelo" maxlength="60" placeholder="Opcional"></label>
+      </div>
+
+      <div class="stack" style="gap:8px">
+        <span class="h3">¿Para qué edad?</span>
+        <div class="grid2">
+          <label class="field">Desde<select id="edad-d"><option value="">—</option>${EDADES.map(([m, l]) => `<option value="${m}">${l}</option>`).join('')}</select></label>
+          <label class="field">Hasta<select id="edad-h"><option value="">—</option>${EDADES.filter(([m]) => m > 0).map(([m, l]) => `<option value="${m}">${l}</option>`).join('')}</select></label>
+        </div>
+      </div>
+
+      <div class="stack" id="butaca" style="gap:10px;display:none">
+        <span class="h3">Seguridad de la butaca</span>
+        <div class="grid2">
+          <label class="field">Fecha de fabricación<input type="month" id="fab"><span class="hint">Está en la etiqueta.</span></label>
+          <label class="field">Vence<input type="month" id="venc"><span class="hint">Si la etiqueta lo dice.</span></label>
+        </div>
+        <label class="check"><input type="checkbox" id="choques"><span>Declaro que esta butaca <strong>nunca tuvo un choque</strong>, ni siquiera uno leve.</span></label>
+      </div>
+
+      <div class="stack" style="gap:8px">
+        <span class="h3">Lo que ofrece este equipo</span>
+        <div class="chips" id="carac"></div>
+        <span class="hint">Tocá todo lo que tenga. Aparece en tu publicación y ayuda a que te encuentren.</span>
+      </div>
+
       <div class="stack" style="gap:8px">
         <span class="h3">Estado</span>
         <div class="chips" id="estado">${ESTADOS_EQUIPO.map(([k, l]) => `<button type="button" class="chip" data-v="${k}" aria-pressed="${k === 'como_nuevo'}">${l}</button>`).join('')}</div>
       </div>
 
       <label class="field">Descripción
-        <textarea id="desc" maxlength="1000" placeholder="Marca, edad recomendada, qué incluye, cómo está. Ej.: plegado con una mano, hogar sin humo."></textarea>
+        <textarea id="desc" maxlength="1000" placeholder="Qué incluye, cuánto se usó, cómo está. Si tiene algún detalle, contalo: suma confianza."></textarea>
       </label>
 
       <div class="stack" style="gap:8px">
@@ -95,6 +123,23 @@ export async function form(ctx) {
       box.querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     });
     single($('#estado'));
+
+    const elegidas = new Set();
+    const drawCarac = () => {
+      const cat = $('#categoria').value;
+      const lista = [...(CARACTERISTICAS[cat] || []), ...CARACTERISTICAS_GENERALES];
+      [...elegidas].forEach((k) => { if (!lista.some(([x]) => x === k)) elegidas.delete(k); });
+      $('#carac').innerHTML = lista.map(([k, l]) => `<button type="button" class="chip" data-c="${k}" aria-pressed="${elegidas.has(k)}">${esc(l)}</button>`).join('');
+      r.querySelectorAll('[data-c]').forEach((b) => b.onclick = () => {
+        const k = b.dataset.c;
+        if (elegidas.has(k)) elegidas.delete(k); else elegidas.add(k);
+        b.setAttribute('aria-pressed', String(elegidas.has(k)));
+      });
+      $('#butaca').style.display = ['butaca', 'huevito'].includes(cat) ? 'flex' : 'none';
+      $('#guia').textContent = (GUIA_FOTOS[cat] ? 'Fotos sugeridas: ' + GUIA_FOTOS[cat] + ' ' : '') + 'Luz natural, fondo liso, fotos propias. Sin caras de chicos.';
+    };
+    $('#categoria').onchange = drawCarac;
+    drawCarac();
     const mods = () => [...r.querySelectorAll('#mods .chip[aria-pressed="true"]')].map((b) => b.dataset.v);
     const sync = () => {
       const m = mods();
@@ -133,6 +178,16 @@ export async function form(ctx) {
       const m = mods(), v = num('#valor'), d = num('#dia'), s = num('#sem'), me = num('#mes');
       if (titulo.length < 3) return fail('Poné un título (mínimo 3 letras).');
       if (!categoria) return fail('Elegí una categoría.');
+      const ed = $('#edad-d').value, eh = $('#edad-h').value;
+      if (ed !== '' && eh !== '' && Number(eh) < Number(ed)) return fail('La edad "hasta" tiene que ser mayor que la edad "desde".');
+      const esButaca = ['butaca', 'huevito'].includes(categoria);
+      const fab = $('#fab').value, venc = $('#venc').value;
+      if (esButaca) {
+        if (!fab) return fail('Completá la fecha de fabricación de la butaca. Está en la etiqueta.');
+        if (fab > new Date().toISOString().slice(0, 7)) return fail('La fecha de fabricación no puede ser futura.');
+        if (venc && venc < new Date().toISOString().slice(0, 7)) return fail('Esta butaca está vencida. Por seguridad no se puede publicar.');
+        if (!$('#choques').checked) return fail('Solo se pueden publicar butacas que nunca tuvieron un choque.');
+      }
       if (fotos.length < MIN_FOTOS) return fail(`Agregá al menos ${MIN_FOTOS} fotos: de frente, de costado y algún detalle. Te faltan ${MIN_FOTOS - fotos.length}.`);
       if (!v) return fail('Completá el valor de un equipo nuevo similar.');
       if (m.includes('alquiler')) {
@@ -148,7 +203,13 @@ export async function form(ctx) {
         const row = await api.publishEquipo({
           proveedora_id: ctx.uid, titulo, categoria, estado, descripcion: $('#desc').value.trim() || null,
           valor_nuevo: v, modalidades: m, fotos: urls, deposito_pct: Number($('#pct').value),
-          precio_dia: rent && d ? d : null, precio_semana: rent && s ? s : null, precio_mes: rent && me ? me : null
+          precio_dia: rent && d ? d : null, precio_semana: rent && s ? s : null, precio_mes: rent && me ? me : null,
+          marca: $('#marca').value.trim() || null, modelo: $('#modelo').value.trim() || null,
+          edad_desde_meses: ed === '' ? null : Number(ed), edad_hasta_meses: eh === '' ? null : Number(eh),
+          caracteristicas: [...elegidas],
+          fecha_fabricacion: esButaca && fab ? fab + '-01' : null,
+          fecha_vencimiento: esButaca && venc ? venc + '-01' : null,
+          sin_choques: esButaca ? true : null
         });
         fotos.forEach((f) => URL.revokeObjectURL(f.url));
         invalidate();

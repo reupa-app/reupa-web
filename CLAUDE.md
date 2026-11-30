@@ -39,18 +39,20 @@ Leer esto al empezar cada sesión. Resume lo decidido en los documentos de la du
 
 Antes de publicar pagos y depósitos: revisión de seguridad por un desarrollador humano.
 
-## Estado actual (29 nov 2026)
-Hecho: ingreso con código por mail, explorar con tarjetas y filtros (categoría, modalidad, distancia),
-detalle con tope y depósito, publicar (mín. 3 fotos), chat, reservas con estados y reseñas, pedidos,
-perfil con números, textos legales (borrador, faltan datos del titular).
+## Estado actual (30 nov 2026)
+Hecho: ingreso con código por mail, explorar con tarjetas y filtros (categoría, modalidad, distancia) y banner de impacto,
+detalle con tope, depósito y "Lo que ofrece este equipo", publicar (mín. 3 fotos, guía de fotos, marca, modelo, edad,
+características, datos de butacas), chat con filtro de contacto, reservas con estados y reseñas, agradecimientos,
+pestaña Comunidad (impacto, Embajadora, muro, padrinazgo "próximamente"), pedidos con varias modalidades,
+reportar y bloquear, perfil con números, textos legales (borrador, faltan datos del titular).
 
-Pendiente del prototipo/MVP, en orden sugerido:
-1. Necesitan cambios en Supabase: características por tipo de equipo ("Lo que ofrece este equipo"),
-   pestaña Comunidad (impacto, Embajadora, muro de agradecimientos, padrinazgo "próximamente"),
-   campos de butacas, marca/modelo/rango de edad, botón de reportar y bloquear.
-2. Servicios externos: Mercado Pago (pago y depósito retenido), verificación por SMS e identidad.
-3. Checklist con fotos, recordatorios, reseñas separadas de proveedora y equipo, historial del equipo, panel de administración.
+Pendiente, en orden sugerido:
+1. Servicios externos: Mercado Pago (pago y depósito retenido), verificación por SMS e identidad.
+2. Checklist con fotos, recordatorios, reseñas separadas de proveedora y equipo, historial del equipo, panel de administración
+   (hoy los reportes se revisan y las Embajadoras se asignan a mano desde el Table Editor de Supabase).
+3. Impacto ambiental (CO2 y residuos) con huellas de referencia por categoría y página de metodología.
 
 ## Código
 - HTML, CSS y JavaScript sin compilación. Entrada `index.html`, rutas por hash en `js/app.js`.
+- `supabase/`: scripts SQL ya aplicados, en orden de fecha. Probarlos antes en un Postgres local con una réplica del esquema.
 - `js/api.js`: todo el acceso a Supabase. `js/screens/`: una pantalla por archivo. `css/app.css`: estilos.

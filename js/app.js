@@ -10,6 +10,8 @@ import * as Reservas from './screens/reservas.js';
 import * as Pedidos from './screens/pedidos.js';
 import * as Perfil from './screens/perfil.js';
 import * as Legal from './screens/legal.js';
+import * as Comunidad from './screens/comunidad.js';
+import * as Reportar from './screens/reportar.js';
 
 const root = document.getElementById('app');
 
@@ -22,13 +24,15 @@ const ROUTES = [
   [/^\/chat\/([\w-]+)$/, Chat.conversation],
   [/^\/reservas$/, Reservas.list],
   [/^\/pedidos$/, Pedidos.list],
+  [/^\/comunidad$/, Comunidad.view],
+  [/^\/reportar\/(equipo|chat)\/([\w-]+)$/, Reportar.form],
   [/^\/perfil$/, Perfil.view],
   [/^\/perfil\/editar$/, Perfil.edit]
 ];
 
 const NAV = [
   ['/explorar', 'search', 'Explorar'], ['/publicar', 'plus', 'Publicar'], ['/pedidos', 'hand', 'Pedidos'],
-  ['/reservas', 'cal', 'Reservas'], ['/perfil', 'user', 'Perfil']
+  ['/comunidad', 'heart', 'Comunidad'], ['/perfil', 'user', 'Perfil']
 ];
 
 export const ctx = {

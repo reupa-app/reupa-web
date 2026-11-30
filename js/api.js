@@ -44,7 +44,7 @@ export async function setLocation(uid, lat, lng) {
 export async function profilesByIds(ids) {
   const uniq = [...new Set(ids.filter(Boolean))];
   if (!uniq.length) return {};
-  const rows = ok(await sb.from('profiles').select('id, nombre_visible, barrio, fundadora, verificada').in('id', uniq));
+  const rows = ok(await sb.from('profiles').select('id, nombre_visible, barrio, fundadora, verificada, embajadora').in('id', uniq));
   return Object.fromEntries(rows.map((r) => [r.id, r]));
 }
 export async function rating(uid) {
@@ -155,4 +155,38 @@ export async function offer(pedidoId, uid, equipoId) {
 }
 export async function closePedido(id) {
   ok(await sb.from('pedidos').update({ estado: 'resuelto' }).eq('id', id));
+}
+
+// ---------- Comunidad ----------
+export async function impacto(barrio) {
+  const rows = ok(await sb.rpc('impacto', { p_barrio: barrio || null }));
+  return rows[0] || { equipos_reutilizados: 0, ahorro: 0, regalos_y_prestamos: 0, agradecimientos: 0 };
+}
+export async function embajadoraDe(barrio) {
+  if (!barrio) return null;
+  return ok(await sb.from('profiles').select('id, nombre_visible, barrio').eq('embajadora', true).eq('barrio', barrio).limit(1).maybeSingle());
+}
+export async function muro(limit = 30) {
+  return ok(await sb.from('agradecimientos').select('id, autora_id, destinataria_id, texto, created_at, equipos(titulo)')
+    .order('created_at', { ascending: false }).limit(limit));
+}
+export async function myAgradecimientos(uid) {
+  return ok(await sb.from('agradecimientos').select('reserva_id').eq('autora_id', uid));
+}
+export async function agradecer(reservaId, uid, texto) {
+  ok(await sb.from('agradecimientos').insert({ reserva_id: reservaId, autora_id: uid, destinataria_id: uid, texto }));
+}
+
+// ---------- Reportes y bloqueos ----------
+export async function reportar(row) {
+  ok(await sb.from('reportes').insert(row));
+}
+export async function bloquear(uid, otraId) {
+  ok(await sb.from('bloqueos').upsert({ bloqueadora_id: uid, bloqueada_id: otraId }, { onConflict: 'bloqueadora_id,bloqueada_id', ignoreDuplicates: true }));
+}
+export async function desbloquear(uid, otraId) {
+  ok(await sb.from('bloqueos').delete().eq('bloqueadora_id', uid).eq('bloqueada_id', otraId));
+}
+export async function myBloqueos(uid) {
+  return ok(await sb.from('bloqueos').select('bloqueada_id').eq('bloqueadora_id', uid));
 }

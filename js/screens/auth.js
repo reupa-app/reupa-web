@@ -70,7 +70,7 @@ export async function login() {
 
 export async function onboarding(ctx) {
   const p = ctx.perfil || {};
-  const nombre = p.nombre_visible && !/^Mamá (Co-madrear|Co-madrear)$/.test(p.nombre_visible) ? p.nombre_visible : '';
+  const nombre = p.nombre_visible && !/^Mamá (Co-madrear|Re-UPA)$/.test(p.nombre_visible) ? p.nombre_visible : '';
   const html = `<main class="screen full" style="padding-top:28px">
     <h1 class="h1">Sumate a la comunidad</h1>
     <p class="lead">Co-madrear es una comunidad de mamás. Contanos cómo te llamás y por dónde estás, para mostrarte equipos cerca.</p>

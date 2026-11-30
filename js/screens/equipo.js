@@ -1,6 +1,6 @@
 // Detalle de un equipo: modalidad, duración con tope, depósito y solicitud.
 import * as api from '../api.js';
-import { CATEGORIAS, ESTADOS_EQUIPO, MODALIDADES, label } from '../constants.js';
+import { CATEGORIAS, ESTADOS_EQUIPO, MODALIDADES, CARACTERISTICAS, CARACTERISTICAS_GENERALES, IMPORTANTES, edadTxt, label } from '../constants.js';
 import { esc, icon, money, toast, errMsg, initial, stars, isoDate, addDays, fecha } from '../ui.js';
 
 const DURS = [
@@ -17,8 +17,36 @@ function costOf(e, unit, n) {
   return m ? m * n : s ? Math.round(s * 4.3 * n) : d ? d * 30 * n : null;
 }
 
-const st = { id: null, mod: null, dur: null, inicio: null };
+const st = { id: null, mod: null, dur: null, inicio: null, todas: false };
 let lastSent = null; // datos para la pantalla "¡Solicitud enviada!"
+
+// "Lo que ofrece este equipo": las 5 primeras y un botón para ver el resto.
+// Las importantes que no tiene aparecen tachadas al final.
+function featuresCard(e) {
+  const lista = [...(CARACTERISTICAS[e.categoria] || []), ...CARACTERISTICAS_GENERALES];
+  const tiene = lista.filter(([k]) => (e.caracteristicas || []).includes(k));
+  const faltan = lista.filter(([k]) => (IMPORTANTES[e.categoria] || []).includes(k) && !(e.caracteristicas || []).includes(k));
+  if (!tiene.length) return '';
+  const total = tiene.length + faltan.length;
+  const visibles = st.todas ? tiene : tiene.slice(0, 5);
+  const item = ([, l], no) => `<li class="${no ? 'no' : ''}">${icon(no ? 'x' : 'check', 20)}<span>${no ? '<span class="sr">No: </span>' : ''}${esc(l)}</span></li>`;
+  return `<div class="card">
+    <h2 class="h3">Lo que ofrece este equipo</h2>
+    <ul class="feats">${visibles.map((x) => item(x)).join('')}${st.todas ? faltan.map((x) => item(x, true)).join('') : ''}</ul>
+    ${total > 5 || faltan.length ? `<button class="btn light sm" id="feat-more">${st.todas ? 'Ver menos' : `Ver las ${total} características`}</button>` : ''}
+  </div>`;
+}
+
+// Datos de seguridad de butacas y huevitos
+function butacaCard(e) {
+  if (!['butaca', 'huevito'].includes(e.categoria) || !e.fecha_fabricacion) return '';
+  const mes = (d) => { const [y, m] = d.split('-'); return `${m}/${y}`; };
+  const vencida = e.fecha_vencimiento && e.fecha_vencimiento.slice(0, 7) < new Date().toISOString().slice(0, 7);
+  return `<div class="info ${vencida ? 'coral' : ''}">${icon('shield', 20)}<span>
+    Fabricada en ${mes(e.fecha_fabricacion)}${e.fecha_vencimiento ? ` · ${vencida ? 'Venció' : 'Vence'} en ${mes(e.fecha_vencimiento)}` : ''}.
+    ${e.sin_choques ? 'Su dueña declaró que nunca tuvo un choque.' : ''}
+    ${vencida ? '<strong>Está vencida: por tu seguridad, no la uses.</strong>' : ''}</span></div>`;
+}
 
 export async function detail(ctx, id) {
   const e = await api.getEquipo(id);
@@ -27,7 +55,7 @@ export async function detail(ctx, id) {
   const prov = profs[e.proveedora_id] || { nombre_visible: 'Mamá Co-madrear' };
   const mine = e.proveedora_id === ctx.uid;
 
-  if (st.id !== id) { st.id = id; st.mod = e.modalidades[0]; st.dur = null; st.inicio = isoDate(addDays(new Date(), 1)); }
+  if (st.id !== id) { st.id = id; st.todas = false; st.mod = e.modalidades[0]; st.dur = null; st.inicio = isoDate(addDays(new Date(), 1)); }
   const durs = DURS.map(([k, l, u, n]) => ({ k, l, days: DAYS[u] * n, raw: costOf(e, u, n) })).filter((x) => x.raw != null);
   if (!st.dur || !durs.find((x) => x.k === st.dur)) st.dur = durs[Math.min(1, durs.length - 1)]?.k || null;
   const dur = durs.find((x) => x.k === st.dur);
@@ -50,10 +78,14 @@ export async function detail(ctx, id) {
         ${e.modalidades.map((m) => `<span class="tag ${m}">${label(MODALIDADES, m)}</span>`).join('')}
         <span class="tag gray">${esc(label(ESTADOS_EQUIPO, e.estado))}</span>
         <span class="tag gray">${esc(label(CATEGORIAS, e.categoria))}</span>
+        ${edadTxt(e.edad_desde_meses, e.edad_hasta_meses) ? `<span class="tag gray">${esc(edadTxt(e.edad_desde_meses, e.edad_hasta_meses))}</span>` : ''}
       </div>
       <h1 class="h1">${esc(e.titulo)}</h1>
+      ${e.marca || e.modelo ? `<p style="font-weight:700;color:var(--ink2)">${esc([e.marca, e.modelo].filter(Boolean).join(' · '))}</p>` : ''}
       ${e.descripcion ? `<p class="lead" style="white-space:pre-line">${esc(e.descripcion)}</p>` : ''}
     </div>
+    ${featuresCard(e)}
+    ${butacaCard(e)}
 
     <div class="card">
       <div class="row">
@@ -62,7 +94,7 @@ export async function detail(ctx, id) {
           <strong>${esc(prov.nombre_visible)}</strong>
           <span class="small">${esc(prov.barrio || '')}${prov.barrio ? ' · ' : ''}${stars(rat.avg, rat.count)}</span>
         </div>
-        ${prov.fundadora ? '<span class="tag fund">Fundadora</span>' : ''}
+        ${prov.embajadora ? `<span class="tag alquiler">Embajadora${prov.barrio ? ' de ' + esc(prov.barrio) : ''}</span>` : prov.fundadora ? '<span class="tag fund">Fundadora</span>' : ''}
       </div>
     </div>
 
@@ -92,12 +124,15 @@ export async function detail(ctx, id) {
 
     <button class="btn" id="req">${cta}</button>
     <button class="btn sec" id="ask">${icon('chat', 20)}Consultar por chat</button>
-    <div class="info">${icon('shield', 20)}<span>Coordinen la entrega por el chat de Co-madrear y encuéntrense en un lugar público. El pago dentro de la app llega en la próxima etapa: por ahora se acuerda en el encuentro.</span></div>`}
+    <div class="info">${icon('shield', 20)}<span>Coordinen la entrega por el chat de Co-madrear y encuéntrense en un lugar público. El pago dentro de la app llega en la próxima etapa: por ahora se acuerda en el encuentro.</span></div>
+    <a class="link" href="#/reportar/equipo/${esc(e.id)}" style="align-self:center;color:var(--muted);font-weight:700">Reportar esta publicación</a>`}
   </main>`;
 
   const mount = (r) => {
     r.querySelector('#back').onclick = () => (history.length > 1 ? history.back() : ctx.go('/explorar'));
     r.querySelectorAll('[data-mod]').forEach((b) => b.onclick = () => { st.mod = b.dataset.mod; ctx.refresh(); });
+    const more = r.querySelector('#feat-more');
+    if (more) more.onclick = () => { st.todas = !st.todas; const y = window.scrollY; ctx.refresh(); setTimeout(() => window.scrollTo(0, y), 60); };
     r.querySelectorAll('[data-dur]').forEach((b) => b.onclick = () => { st.dur = b.dataset.dur; ctx.refresh(); });
     const ini = r.querySelector('#inicio'); if (ini) ini.onchange = () => { st.inicio = ini.value; if (isRent) ctx.refresh(); };
     const ask = r.querySelector('#ask');
