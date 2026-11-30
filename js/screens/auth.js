@@ -12,6 +12,17 @@ export const debeElegirPassword = () => { try { return localStorage.getItem(FLAG
 
 const st = { modo: 'entrar' }; // entrar | crear | olvide
 
+// Código pedido y todavía sin usar: sobrevive a recargar o cerrar la página (vence en 1 hora)
+const PEND = 'comadrear_codigo_pendiente';
+const guardarPendiente = (email, modo) => { try { localStorage.setItem(PEND, JSON.stringify({ email, modo, t: Date.now() })); } catch (_) {} };
+const borrarPendiente = () => { try { localStorage.removeItem(PEND); } catch (_) {} };
+const leerPendiente = () => {
+  try {
+    const p = JSON.parse(localStorage.getItem(PEND) || 'null');
+    return p && Date.now() - p.t < 60 * 60 * 1000 ? p : null;
+  } catch (_) { return null; }
+};
+
 export async function login() {
   const titulo = { entrar: 'Ingresar', crear: 'Crear cuenta', olvide: 'Recuperar contraseña' }[st.modo];
   const html = `<main class="screen full center" style="gap:20px;padding-top:40px">
@@ -47,7 +58,11 @@ export async function login() {
         <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="12345678">
       </label>
       <button class="btn" id="b-code">Confirmar código</button>
-      <button type="button" class="link" id="b-other">Usar otro mail</button>
+      <p class="small">¿No llegó? Puede tardar unos minutos. Si pedís otro, <strong>el anterior deja de servir</strong>: usá siempre el último mail.</p>
+      <div class="between">
+        <button type="button" class="link" id="b-again">Mandarme otro código</button>
+        <button type="button" class="link" id="b-other">Usar otro mail</button>
+      </div>
     </form>
 
     ${GOOGLE_ENABLED ? `<div class="row" style="width:100%;color:var(--muted);font-weight:600;font-size:13px"><span style="flex:1;height:1px;background:var(--line)"></span>o<span style="flex:1;height:1px;background:var(--line)"></span></div>
@@ -62,6 +77,17 @@ export async function login() {
   const mount = (r) => {
     const fMail = r.querySelector('#f-mail'), fCode = r.querySelector('#f-code');
     let email = '';
+    const mostrarCodigo = (msg) => {
+      r.querySelector('#sent-msg').innerHTML = msg;
+      fMail.style.display = 'none'; fCode.style.display = 'flex';
+      r.querySelector('.seg').style.display = 'none';
+    };
+    // Si ya había pedido un código (y recargó o cerró la página), volvemos a la cajita
+    const pend = leerPendiente();
+    if (pend) {
+      email = pend.email; st.modo = pend.modo;
+      mostrarCodigo(`Ya te mandamos un código a <strong>${esc(email)}</strong>. Escribilo acá abajo. Si no lo ves, revisá Spam o Promociones.`);
+    }
     const redibujar = () => { const m = r.querySelector('#mail').value; const v = login(); v.then((x) => { r.innerHTML = x.html; x.mount(r); r.querySelector('#mail').value = m; }); };
     r.querySelectorAll('[data-modo]').forEach((b) => b.onclick = () => { st.modo = b.dataset.modo; redibujar(); });
 
@@ -77,13 +103,13 @@ export async function login() {
         }
         b.textContent = 'Enviando…';
         await api.sendCode(email, st.modo === 'crear');
-        r.querySelector('#sent-msg').innerHTML = `Te mandamos un código a <strong>${esc(email)}</strong>. Escribilo acá abajo. Si no lo ves, revisá Spam o Promociones.`;
-        fMail.style.display = 'none'; fCode.style.display = 'flex';
-        r.querySelector('.seg').style.display = 'none';
+        guardarPendiente(email, st.modo);
+        mostrarCodigo(`Te mandamos un código a <strong>${esc(email)}</strong>. Escribilo acá abajo. Si no lo ves, revisá Spam o Promociones.`);
       } catch (err) {
         const m = (err && err.message) || '';
         if (/invalid login credentials/i.test(m)) toast('Mail o contraseña incorrectos. Si nunca elegiste una contraseña, tocá "Olvidé mi contraseña".', 'error');
         else if (/signups not allowed|user not found/i.test(m)) toast('No encontramos una cuenta con ese mail. Tocá "Crear cuenta".', 'error');
+        else if (/rate limit|security purposes|seconds/i.test(m)) toast('Ya te mandamos un código hace muy poco. Esperá un minuto y revisá tu mail antes de pedir otro.', 'error');
         else if (/email not confirmed/i.test(m)) toast('Tu mail todavía no está confirmado. Tocá "Olvidé mi contraseña" para recibir un código.', 'error');
         else toast(errMsg(err), 'error');
       }
@@ -95,10 +121,26 @@ export async function login() {
       if (code.length < 6) { toast('Revisá el código: tiene que tener todos los números del mail', 'error'); return; }
       const b = r.querySelector('#b-code'); b.disabled = true;
       recordar(true); // después de entrar, pedimos la contraseña
-      try { await api.verifyCode(email, code); }
-      catch (err) { recordar(false); toast('Código incorrecto o vencido', 'error'); b.disabled = false; }
+      try { await api.verifyCode(email, code); borrarPendiente(); }
+      catch (err) { recordar(false); toast('Código incorrecto o vencido. Si pediste más de uno, usá el del último mail.', 'error'); b.disabled = false; }
     };
-    r.querySelector('#b-other').onclick = () => { fCode.style.display = 'none'; fMail.style.display = 'flex'; r.querySelector('.seg').style.display = ''; };
+    r.querySelector('#b-again').onclick = async (ev) => {
+      const b = ev.currentTarget; b.disabled = true;
+      try {
+        await api.sendCode(email, st.modo === 'crear');
+        guardarPendiente(email, st.modo);
+        r.querySelector('#code').value = '';
+        toast('Te mandamos un código nuevo. El anterior ya no sirve.');
+      } catch (err) {
+        const m = (err && err.message) || '';
+        toast(/rate limit|security purposes|seconds/i.test(m) ? 'Esperá un minuto antes de pedir otro código.' : errMsg(err), 'error');
+      }
+      b.disabled = false;
+    };
+    r.querySelector('#b-other').onclick = () => {
+      borrarPendiente();
+      fCode.style.display = 'none'; fMail.style.display = 'flex'; r.querySelector('.seg').style.display = '';
+    };
     const g = r.querySelector('#b-google');
     if (g) g.onclick = () => api.loginGoogle().catch((err) => toast(errMsg(err), 'error'));
   };
