@@ -84,6 +84,7 @@ export async function render() {
   if (legal) { await show(Legal.page, [legal[1]], 'none', n); return; }
 
   if (!ctx.session) { await show(Auth.login, [], 'none', n); return; }
+  if (Auth.debeElegirPassword()) { await show(Auth.elegirPassword, [], 'none', n); return; }
   let loadErr = null;
   if (!ctx.perfil) { loading(); try { await ctx.reloadProfile(); } catch (e) { loadErr = e; } }
   if (n !== rendering) return;

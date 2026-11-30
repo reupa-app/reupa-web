@@ -17,7 +17,9 @@ Leer esto al empezar cada sesión. Resume lo decidido en los documentos de la du
   Precio de venta ≤ valor nuevo, sin comisión ni depósito; al finalizar una venta o un regalo, el equipo se despublica solo.
 - Lanzamiento en CABA; expansión posterior a otras ciudades y a España (prever multi-país, moneda e idioma).
 - Colores verde salvia y coral. Frases: "de mamá a mamá" y "Un planeta para nuestros hijos".
-- Mail de la marca: hola@comadre.ar (envía el código de ingreso).
+- Mail de la marca: hola@comadre.ar (envía el código para crear la cuenta o recuperar la contraseña).
+- Ingreso: mail + contraseña. El código por mail (signInWithOtp, plantilla "Magic Link" con {{ .Token }}) se usa solo al crear la cuenta
+  y en "Olvidé mi contraseña"; después se pide elegir contraseña (flag en localStorage, pantalla Auth.elegirPassword).
 
 ## Reglas clave del producto
 - **Tope del alquiler:** el total nunca supera el valor de un equipo nuevo similar.
@@ -42,7 +44,7 @@ Leer esto al empezar cada sesión. Resume lo decidido en los documentos de la du
 Antes de publicar pagos y depósitos: revisión de seguridad por un desarrollador humano.
 
 ## Estado actual (30 nov 2026)
-Hecho: venta de equipos, ingreso con código por mail, explorar con tarjetas y filtros (categoría, modalidad, distancia) y banner de impacto,
+Hecho: venta de equipos, ingreso con mail y contraseña (código solo al registrarse o recuperar), explorar con tarjetas y filtros (categoría, modalidad, distancia) y banner de impacto,
 detalle con tope, depósito y "Lo que ofrece este equipo", publicar (mín. 3 fotos, guía de fotos, marca, modelo, edad,
 características, datos de butacas), chat con filtro de contacto, reservas con estados y reseñas, agradecimientos,
 pestaña Comunidad (impacto, Embajadora, muro, padrinazgo "próximamente"), pedidos con varias modalidades,
@@ -52,7 +54,9 @@ Pendiente, en orden sugerido:
 1. Servicios externos: Mercado Pago (pago y depósito retenido), verificación por SMS e identidad.
 2. Checklist con fotos, recordatorios, reseñas separadas de proveedora y equipo, historial del equipo, panel de administración
    (hoy los reportes se revisan y las Embajadoras se asignan a mano desde el Table Editor de Supabase).
-3. Impacto ambiental (CO2 y residuos) con huellas de referencia por categoría y página de metodología.
+3. Contador público de mamás registradas en la pestaña Comunidad ("Ya somos N mamás"): la dueña lo quiere más adelante,
+   cuando los números sean más grandes (Etapa 1 o 2). Para la prueba usa una consulta guardada en Supabase.
+4. Impacto ambiental (CO2 y residuos) con huellas de referencia por categoría y página de metodología.
 
 ## Código
 - HTML, CSS y JavaScript sin compilación. Entrada `index.html`, rutas por hash en `js/app.js`.

@@ -77,7 +77,7 @@ const PAGES = {
 
       <h2 class="h3">2. Qué datos usamos</h2>
       <ul>
-        <li><strong>Tu mail</strong>, para crear tu cuenta y mandarte el código de ingreso.</li>
+        <li><strong>Tu mail y tu contraseña</strong>, para crear tu cuenta e ingresar. La contraseña se guarda cifrada: nadie de Co-madrear puede verla. Por mail te mandamos un código solo para crear la cuenta o recuperar la contraseña.</li>
         <li><strong>Tu nombre visible y tu barrio</strong>, que ven las otras mamás.</li>
         <li><strong>Tu ubicación</strong>: la del celular, si nos das permiso, o el centro de tu barrio. La usamos solo para calcular distancias. Las demás ven tu barrio y una distancia aproximada, <strong>nunca tu dirección</strong>.</li>
         <li><strong>Lo que publicás</strong>: fotos, descripciones y precios de tus equipos, y tus pedidos.</li>
