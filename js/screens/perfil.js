@@ -1,6 +1,6 @@
 // Perfil: datos públicos, insignia Fundadora, mis equipos y edición.
 import * as api from '../api.js';
-import { BARRIOS, MODALIDADES, label } from '../constants.js';
+import { BARRIOS, MODALIDADES, barrioOptions, label } from '../constants.js';
 import { esc, icon, toast, errMsg, initial, photo, stars, instaLink, fecha } from '../ui.js';
 import { INSTAGRAM } from '../config.js';
 import { invalidate } from './explorar.js';
@@ -92,8 +92,8 @@ export async function edit(ctx) {
       <label class="field">Nombre visible
         <input id="nombre" required maxlength="30" value="${esc(p.nombre_visible)}">
       </label>
-      <label class="field">Barrio
-        <select id="barrio" required>${BARRIOS.map(([b]) => `<option ${p.barrio === b ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select>
+      <label class="field">Barrio o localidad
+        <select id="barrio" required>${barrioOptions(p.barrio)}</select>
       </label>
       <div class="card" style="background:var(--sage-xl)">
         <p class="small">Si te mudaste o querés más precisión, actualizá tu ubicación. Nadie ve tu dirección.</p>
