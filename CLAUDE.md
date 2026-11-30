@@ -54,7 +54,8 @@ Pendiente, en orden sugerido:
 1. Servicios externos: Mercado Pago (pago y depósito retenido), verificación por SMS e identidad.
 2. Checklist con fotos, recordatorios, reseñas separadas de proveedora y equipo, historial del equipo, panel de administración
    (hoy los reportes se revisan y las Embajadoras se asignan a mano desde el Table Editor de Supabase).
-3. Contador público de mamás registradas en la pestaña Comunidad ("Ya somos N mamás"): la dueña lo quiere más adelante,
+3. (Hecho para la dueña: panel "Tu prueba" arriba de Explorar, solo para perfiles con profiles.admin = true,
+   vía la función numeros_prueba().) Contador público de mamás registradas en la pestaña Comunidad ("Ya somos N mamás"): la dueña lo quiere más adelante,
    cuando los números sean más grandes (Etapa 1 o 2). Para la prueba usa una consulta guardada en Supabase.
 4. Impacto ambiental (CO2 y residuos) con huellas de referencia por categoría y página de metodología.
 
