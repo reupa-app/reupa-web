@@ -1,11 +1,11 @@
 // Pedidos: categoría de una lista + detalle libre; ofertas de otras mamás.
 import * as api from '../api.js';
-import { CATEGORIAS_PEDIDO, label } from '../constants.js';
+import { CATEGORIAS_PEDIDO, MODALIDADES, modalidadesTxt, label } from '../constants.js';
 import { esc, icon, toast, errMsg, initial } from '../ui.js';
 
-const MODS = [['prestamo', 'Préstamo'], ['alquiler', 'Alquiler'], ['regalo', 'Regalo'], ['', 'Cualquiera']];
+const MODS = [['prestamo', 'Préstamo'], ['alquiler', 'Alquiler'], ['regalo', 'Regalo']];
 const RADIO = 3;
-const st = { cat: '', mod: 'prestamo', detalle: '' };
+const st = { cat: '', mods: new Set(['prestamo']), detalle: '' };
 
 export async function list(ctx) {
   const p = ctx.perfil;
@@ -16,7 +16,8 @@ export async function list(ctx) {
   const ajenos = cerca.filter((x) => x.autora_id !== ctx.uid);
   const oferentes = await api.profilesByIds(mios.flatMap((m) => m.ofertas_pedido.map((o) => o.oferente_id)));
   const disponibles = equipos.filter((e) => e.disponible);
-  const modTxt = (m) => (m ? label(MODS, m) : 'Préstamo, alquiler o regalo');
+  // Pedidos viejos guardaban una sola modalidad (o ninguna = cualquiera)
+  const modTxt = (x) => modalidadesTxt(x.modalidades?.length ? x.modalidades : x.modalidad ? [x.modalidad] : []);
 
   const html = `<main class="screen">
     <h1 class="h1">Pedí lo que necesitás</h1>
@@ -27,7 +28,8 @@ export async function list(ctx) {
         <input id="det" maxlength="300" value="${esc(st.detalle)}" placeholder="Ej.: talle 6 a 9 meses, para invierno">
       </label>
       <span class="h3">¿Cómo lo preferís?</span>
-      <div class="chips" id="mods">${MODS.map(([k, l]) => `<button type="button" class="chip" data-v="${k}" aria-pressed="${st.mod === k}">${l}</button>`).join('')}</div>
+      <div class="chips" id="mods">${MODS.map(([k, l]) => `<button type="button" class="chip" data-v="${k}" aria-pressed="${st.mods.has(k)}">${l}</button>`).join('')}</div>
+      <span class="hint">Podés elegir más de una. Si marcás las tres, te sirve de cualquier forma.</span>
       <button class="btn" id="b" ${st.cat ? '' : 'disabled'}>Avisar a las mamás cerca</button>
       <p class="small">Las mamás a menos de ${RADIO} km ven tu pedido y pueden ofrecerte lo suyo.</p>
     </form>
@@ -35,7 +37,7 @@ export async function list(ctx) {
     ${mios.length ? `<h2 class="h3">Mis pedidos</h2>${mios.map((m) => `<div class="card">
       <div class="between"><strong>Busco: ${esc(label(CATEGORIAS_PEDIDO, m.categoria))}</strong><span class="tag fund">${m.ofertas_pedido.length ? m.ofertas_pedido.length + ' oferta' + (m.ofertas_pedido.length > 1 ? 's' : '') : 'Esperando ofertas'}</span></div>
       ${m.detalle ? `<p>${esc(m.detalle)}</p>` : ''}
-      <span class="small">${modTxt(m.modalidad)}</span>
+      <span class="small">${modTxt(m)}</span>
       ${m.ofertas_pedido.map((o) => `<div class="row" style="background:var(--sage-xl);border-radius:12px;padding:8px 10px">
         <span class="avatar" style="width:36px;height:36px;font-size:15px">${initial(oferentes[o.oferente_id]?.nombre_visible)}</span>
         <span style="flex:1;font-weight:700">${esc(oferentes[o.oferente_id]?.nombre_visible || 'Una mamá')} tiene uno</span>
@@ -50,7 +52,7 @@ export async function list(ctx) {
         <span class="avatar">${initial(q.nombre_visible)}</span>
         <div class="stack" style="gap:1px;flex:1">
           <strong>${esc(q.nombre_visible)} busca: ${esc(label(CATEGORIAS_PEDIDO, q.categoria))}</strong>
-          <span class="small">${modTxt(q.modalidad)} · a ${String(q.distancia_km).replace('.', ',')} km</span>
+          <span class="small">${modTxt(q)} · a ${String(q.distancia_km).replace('.', ',')} km</span>
         </div>
       </div>
       ${q.detalle ? `<p>${esc(q.detalle)}</p>` : ''}
@@ -74,15 +76,19 @@ export async function list(ctx) {
       b.disabled = false;
     });
     r.querySelectorAll('#mods .chip').forEach((c) => c.onclick = () => {
-      st.mod = c.dataset.v;
-      r.querySelectorAll('#mods .chip').forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
+      const k = c.dataset.v;
+      if (st.mods.has(k)) { if (st.mods.size === 1) return; st.mods.delete(k); } // al menos una
+      else st.mods.add(k);
+      c.setAttribute('aria-pressed', String(st.mods.has(k)));
     });
     r.querySelector('#f').onsubmit = async (e) => {
       e.preventDefault();
       if (!st.cat) return;
       b.disabled = true;
       try {
-        await api.createPedido({ autora_id: ctx.uid, categoria: st.cat, detalle: st.detalle.trim() || null, modalidad: st.mod || null });
+        const modalidades = MODALIDADES.map(([k]) => k).filter((k) => st.mods.has(k));
+        await api.createPedido({ autora_id: ctx.uid, categoria: st.cat, detalle: st.detalle.trim() || null,
+          modalidades, modalidad: modalidades.length === 1 ? modalidades[0] : null });
         st.cat = ''; st.detalle = '';
         toast('¡Pedido publicado! Te avisamos cuando alguien te ofrezca.');
         ctx.refresh();

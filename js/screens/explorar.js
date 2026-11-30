@@ -1,10 +1,10 @@
 // Explorar: una tarjeta por equipo, cerca tuyo. Descartar o "me interesa".
 import * as api from '../api.js';
-import { CATEGORIAS, ESTADOS_EQUIPO, label } from '../constants.js';
+import { CATEGORIAS, ESTADOS_EQUIPO, edadTxt, label } from '../constants.js';
 import { RADIO_DEFAULT } from '../config.js';
 import { esc, icon, money, photo } from '../ui.js';
 
-const st = { cat: '', mod: '', radio: RADIO_DEFAULT, idx: 0, items: null, key: '' };
+const st = { cat: '', mod: '', radio: RADIO_DEFAULT, idx: 0, items: null, key: '', impacto: null, impactoBarrio: null };
 const MODS = [['', 'Todo'], ['alquiler', 'Alquiler'], ['prestamo', 'Préstamo'], ['regalo', 'Regalo']];
 
 const priceLine = (e) => {
@@ -24,6 +24,11 @@ export async function list(ctx) {
     st.items = await api.nearby(p.lat_aprox, p.lng_aprox, st.radio, st.cat);
     st.key = key; st.idx = 0;
   }
+  if (st.impactoBarrio !== p.barrio) {
+    st.impacto = await api.impacto(p.barrio).catch(() => null);
+    st.impactoBarrio = p.barrio;
+  }
+  const imp = st.impacto;
   const items = st.mod ? st.items.filter((x) => x.modalidades.includes(st.mod)) : st.items;
   const it = items[st.idx];
   const cats = [['', 'Todos'], ...CATEGORIAS];
@@ -36,6 +41,7 @@ export async function list(ctx) {
       <div class="body">
         <div class="row" style="gap:6px;flex-wrap:wrap">${modTag(it.modalidades)}<span class="tag gray">${esc(label(ESTADOS_EQUIPO, it.estado))}</span></div>
         <h2 class="h2">${esc(it.titulo)}</h2>
+        ${it.marca || edadTxt(it.edad_desde_meses, it.edad_hasta_meses) ? `<p class="small" style="font-weight:700">${esc([it.marca, edadTxt(it.edad_desde_meses, it.edad_hasta_meses)].filter(Boolean).join(' · '))}</p>` : ''}
         <p style="font-weight:800;color:var(--ink2)">${esc(priceLine(it))}</p>
         <p class="small">${esc(it.nombre_visible)}${it.barrio ? ' · ' + esc(it.barrio) : ''}</p>
       </div>
@@ -61,6 +67,7 @@ export async function list(ctx) {
         ${[2, 5, 10, 20].map((k) => `<option value="${k}" ${st.radio === k ? 'selected' : ''}>hasta ${k} km</option>`).join('')}
       </select>
     </div>
+    ${imp && Number(imp.equipos_reutilizados) > 0 ? `<div class="info">${icon('leaf', 20)}<span><strong>En ${esc(p.barrio)}:</strong> ${imp.equipos_reutilizados} ${Number(imp.equipos_reutilizados) === 1 ? 'equipo reutilizado' : 'equipos reutilizados'} y ${money(imp.ahorro)} ahorrados entre mamás (estimado).</span></div>` : ''}
     <div class="chips scroll" role="group" aria-label="Modalidad">
       ${MODS.map(([k, l]) => `<button class="chip" data-mod="${k}" aria-pressed="${st.mod === k}">${l}</button>`).join('')}
     </div>
@@ -81,4 +88,4 @@ export async function list(ctx) {
 }
 
 // Para refrescar después de publicar
-export const invalidate = () => { st.items = null; };
+export const invalidate = () => { st.items = null; st.impactoBarrio = null; };

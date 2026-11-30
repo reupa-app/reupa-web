@@ -7,8 +7,9 @@ const st = { tab: 'asked' };
 const TAG = { pendiente: 'warn', aceptada: 'ok', en_curso: 'ok', finalizada: 'gray', rechazada: 'bad', cancelada: 'gray' };
 
 export async function list(ctx) {
-  const [all, reviews] = await Promise.all([api.myReservas(), api.myReviews(ctx.uid)]);
+  const [all, reviews, gracias] = await Promise.all([api.myReservas(), api.myReviews(ctx.uid), api.myAgradecimientos(ctx.uid).catch(() => [])]);
   const reviewed = new Set(reviews.map((x) => x.reserva_id));
+  const thanked = new Set(gracias.map((x) => x.reserva_id));
   const asked = all.filter((r) => r.solicitante_id === ctx.uid);
   const shared = all.filter((r) => r.proveedora_id === ctx.uid);
   const rows = st.tab === 'asked' ? asked : shared;
@@ -25,6 +26,7 @@ export async function list(ctx) {
     if (isProv && r.estado === 'en_curso') btns.push(['finalizada', 'Confirmar devolución', '']);
     if (!isProv && ['pendiente', 'aceptada'].includes(r.estado)) btns.push(['cancelada', 'Cancelar solicitud', 'light']);
     const canReview = r.estado === 'finalizada' && !reviewed.has(r.id);
+    const canThank = !isProv && ['aceptada', 'en_curso', 'finalizada'].includes(r.estado) && !thanked.has(r.id);
     return `<div class="card">
       <div class="row" style="align-items:flex-start">
         <div class="thumb">${photo(r.equipos?.fotos)}</div>
@@ -43,6 +45,11 @@ export async function list(ctx) {
           `<button type="button" class="round" data-star="${n}" aria-label="${n} de 5" style="border-radius:10px;color:var(--coral)">${icon('star', 24)}</button>`).join('')}</div>
         <input class="input" name="c" maxlength="500" placeholder="Un comentario (opcional)">
         <button class="btn sm coral" disabled>Publicar reseña</button>
+      </form>` : ''}
+      ${canThank ? `<form class="stack thank" data-id="${r.id}" style="background:var(--coral-l);border-radius:12px;padding:10px 12px;gap:8px">
+        <span style="font-weight:800;color:var(--coral-ink)">Dejale un gracias a ${esc(who)}</span>
+        <input class="input" name="t" maxlength="300" required placeholder="Se publica en el muro de la comunidad">
+        <button class="btn sm coral">Publicar agradecimiento</button>
       </form>` : ''}
       ${r.estado === 'finalizada' && reviewed.has(r.id) ? '<span class="small" style="font-weight:700;color:var(--ink2)">¡Gracias! Ya dejaste tu reseña.</span>' : ''}
       ${r.conversacion_id ? `<a class="link" href="#/chat/${esc(r.conversacion_id)}">Abrir el chat con ${esc(who)}</a>` : ''}
@@ -68,6 +75,16 @@ export async function list(ctx) {
       b.disabled = true;
       try { await api.setReservaEstado(b.dataset.id, b.dataset.estado); toast('Listo, actualizado.'); ctx.refresh(); }
       catch (e) { toast(errMsg(e), 'error'); b.disabled = false; }
+    });
+    r.querySelectorAll('form.thank').forEach((f) => {
+      f.onsubmit = async (e) => {
+        e.preventDefault();
+        const t = f.elements.t.value.trim();
+        if (!t) return;
+        const b = f.querySelector('button'); b.disabled = true;
+        try { await api.agradecer(f.dataset.id, ctx.uid, t); toast('¡Gracias! Ya está en el muro de la comunidad.'); ctx.refresh(); }
+        catch (err) { toast(errMsg(err), 'error'); b.disabled = false; }
+      };
     });
     r.querySelectorAll('form.review').forEach((f) => {
       let n = 0;

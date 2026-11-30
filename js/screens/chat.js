@@ -46,7 +46,7 @@ export async function conversation(ctx, id) {
       </a>
       <div class="thumb">${photo(c.equipos?.fotos)}</div>
     </header>
-    <div class="info" style="margin:12px 16px 0">${icon('shield', 18)}<span>Para cuidarnos entre todas, ocultamos teléfonos, mails y links. Encuéntrense en un lugar público.</span></div>
+    <div class="info" style="margin:12px 16px 0">${icon('shield', 18)}<span>Para cuidarnos entre todas, ocultamos teléfonos, mails y links. Encuéntrense en un lugar público. <a href="#/reportar/chat/${esc(c.id)}">Reportar o bloquear</a></span></div>
     <div class="msgs" id="msgs" aria-live="polite"></div>
     <form class="composer" id="f">
       <label class="sr" for="txt">Mensaje</label>

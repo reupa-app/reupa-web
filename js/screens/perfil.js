@@ -8,6 +8,7 @@ import { invalidate } from './explorar.js';
 export async function view(ctx) {
   const p = ctx.perfil;
   const [equipos, rat, reservas] = await Promise.all([api.myEquipos(ctx.uid), api.rating(ctx.uid), api.myReservas()]);
+  const pendientes = reservas.filter((x) => x.proveedora_id === ctx.uid && x.estado === 'pendiente').length;
   const hechas = reservas.filter((x) => ['aceptada', 'en_curso', 'finalizada'].includes(x.estado)).length;
   // Estado de cada equipo según su reserva activa (si tiene)
   const VERBO = { alquiler: 'Alquilado', prestamo: 'Prestado', regalo: 'Regalado' };
@@ -35,7 +36,7 @@ export async function view(ctx) {
       <div class="card stat"><strong>${rat.count ? rat.avg.toFixed(1).replace('.', ',') : '–'}</strong><span>Calificación</span></div>
     </div>
     <div class="grid2">
-      <a class="btn sec sm" href="#/reservas">${icon('cal', 20)}Mis reservas</a>
+      <a class="btn sec sm" href="#/reservas">${icon('cal', 20)}Mis reservas${pendientes ? ` (${pendientes} nueva${pendientes > 1 ? 's' : ''})` : ''}</a>
       <a class="btn sec sm" href="#/chats">${icon('chat', 20)}Mensajes</a>
     </div>
 
