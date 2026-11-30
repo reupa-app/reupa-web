@@ -59,7 +59,8 @@ export const BARRIOS = [
     ['Boulogne', -34.495, -58.565], ['Victoria', -34.453, -58.549], ['San Fernando', -34.443, -58.559],
     ['Tigre', -34.426, -58.580], ['Nordelta', -34.402, -58.648], ['Don Torcuato', -34.493, -58.627],
     ['San Martín', -34.575, -58.537], ['Villa Ballester', -34.548, -58.555], ['Pilar', -34.459, -58.914],
-    ['Escobar', -34.348, -58.794]
+    ['Escobar', -34.348, -58.794], ['Ingeniero Maschwitz', -34.383, -58.743], ['Garín', -34.424, -58.761],
+    ['Maquinista Savio', -34.405, -58.791], ['Matheu', -34.386, -58.827]
   ]),
   ...Z('GBA Zona Oeste', [
     ['Caseros', -34.605, -58.563], ['Ciudadela', -34.636, -58.542], ['Ramos Mejía', -34.641, -58.565],
