@@ -1,7 +1,7 @@
 // Bienvenida, ingreso con mail y primer perfil.
 import * as api from '../api.js';
 import { GOOGLE_ENABLED, INSTAGRAM } from '../config.js';
-import { BARRIOS } from '../constants.js';
+import { BARRIOS, barrioOptions } from '../constants.js';
 import { esc, icon, LOGO, WORDMARK, toast, errMsg, instaLink } from '../ui.js';
 
 // Después de entrar con un código (cuenta nueva u "olvidé mi contraseña") hay que elegir contraseña.
@@ -217,10 +217,10 @@ export async function onboarding(ctx) {
         <input id="nombre" required maxlength="30" value="${esc(nombre)}" placeholder="Ej.: Sofía M.">
         <span class="hint">Nombre y la inicial del apellido es suficiente.</span>
       </label>
-      <label class="field">Barrio
+      <label class="field">Barrio o localidad
         <select id="barrio" required>
-          <option value="">Elegí tu barrio</option>
-          ${BARRIOS.map(([b]) => `<option ${p.barrio === b ? 'selected' : ''}>${esc(b)}</option>`).join('')}
+          <option value="">Elegí tu barrio o localidad</option>
+          ${barrioOptions(p.barrio)}
         </select>
       </label>
       <div class="card" style="background:var(--sage-xl)">

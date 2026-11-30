@@ -28,20 +28,58 @@ export const ESTADOS_RESERVA = {
   en_curso: 'En curso', finalizada: 'Finalizada', cancelada: 'Cancelada'
 };
 
-// Barrios para quien no quiere compartir la ubicación del celular.
-// Coordenadas aproximadas del centro de cada barrio.
+// Barrios y localidades para quien no quiere compartir la ubicación del celular.
+// [nombre, lat, lng, zona]. Coordenadas aproximadas del centro de cada lugar.
+// El nombre se guarda tal cual en profiles.barrio: no cambiar los que ya existen.
+export const ZONAS = ['Ciudad de Buenos Aires', 'GBA Zona Norte', 'GBA Zona Oeste', 'GBA Zona Sur'];
+const Z = (zona, lista) => lista.map(([n, lat, lng]) => [n, lat, lng, zona]);
 export const BARRIOS = [
-  ['Agronomía', -34.596, -58.490], ['Almagro', -34.609, -58.421], ['Balvanera', -34.609, -58.404],
-  ['Barracas', -34.645, -58.382], ['Belgrano', -34.563, -58.458], ['Boedo', -34.631, -58.419],
-  ['Caballito', -34.619, -58.442], ['Chacarita', -34.587, -58.454], ['Coghlan', -34.560, -58.475],
-  ['Colegiales', -34.575, -58.449], ['Flores', -34.629, -58.463], ['Liniers', -34.643, -58.520],
-  ['Mataderos', -34.660, -58.503], ['Núñez', -34.545, -58.463], ['Palermo', -34.589, -58.431],
-  ['Parque Chas', -34.585, -58.479], ['Puerto Madero', -34.611, -58.363], ['Recoleta', -34.588, -58.397],
-  ['Retiro', -34.592, -58.375], ['Saavedra', -34.554, -58.485], ['San Telmo', -34.621, -58.373],
-  ['Villa Crespo', -34.599, -58.438], ['Villa del Parque', -34.605, -58.490], ['Villa Devoto', -34.601, -58.513],
-  ['Villa Urquiza', -34.573, -58.488], ['Vicente López', -34.527, -58.475], ['Olivos', -34.511, -58.496],
-  ['San Isidro', -34.471, -58.529]
+  ...Z('Ciudad de Buenos Aires', [
+    ['Agronomía', -34.596, -58.490], ['Almagro', -34.609, -58.421], ['Balvanera', -34.609, -58.404],
+    ['Barracas', -34.645, -58.382], ['Belgrano', -34.563, -58.458], ['Boedo', -34.631, -58.419],
+    ['Caballito', -34.619, -58.442], ['Chacarita', -34.587, -58.454], ['Coghlan', -34.560, -58.475],
+    ['Colegiales', -34.575, -58.449], ['Constitución', -34.627, -58.384], ['Flores', -34.629, -58.463],
+    ['Floresta', -34.628, -58.483], ['La Boca', -34.635, -58.364], ['La Paternal', -34.597, -58.467],
+    ['Liniers', -34.643, -58.520], ['Mataderos', -34.660, -58.503], ['Monserrat', -34.613, -58.381],
+    ['Monte Castro', -34.619, -58.506], ['Nueva Pompeya', -34.650, -58.418], ['Núñez', -34.545, -58.463],
+    ['Palermo', -34.589, -58.431], ['Parque Avellaneda', -34.648, -58.479], ['Parque Chacabuco', -34.636, -58.437],
+    ['Parque Chas', -34.585, -58.479], ['Parque Patricios', -34.638, -58.402], ['Puerto Madero', -34.611, -58.363],
+    ['Recoleta', -34.588, -58.397], ['Retiro', -34.592, -58.375], ['Saavedra', -34.554, -58.485],
+    ['San Cristóbal', -34.624, -58.402], ['San Nicolás', -34.603, -58.381], ['San Telmo', -34.621, -58.373],
+    ['Vélez Sarsfield', -34.632, -58.491], ['Versalles', -34.631, -58.521], ['Villa Crespo', -34.599, -58.438],
+    ['Villa del Parque', -34.605, -58.490], ['Villa Devoto', -34.601, -58.513], ['Villa General Mitre', -34.610, -58.469],
+    ['Villa Lugano', -34.676, -58.473], ['Villa Luro', -34.637, -58.503], ['Villa Ortúzar', -34.581, -58.467],
+    ['Villa Pueyrredón', -34.581, -58.503], ['Villa Real', -34.620, -58.525], ['Villa Riachuelo', -34.690, -58.469],
+    ['Villa Santa Rita', -34.615, -58.481], ['Villa Soldati', -34.666, -58.444], ['Villa Urquiza', -34.573, -58.488]
+  ]),
+  ...Z('GBA Zona Norte', [
+    ['Vicente López', -34.527, -58.475], ['Olivos', -34.511, -58.496], ['Florida', -34.530, -58.494],
+    ['Munro', -34.528, -58.523], ['La Lucila', -34.499, -58.483], ['Martínez', -34.492, -58.506],
+    ['Acassuso', -34.479, -58.502], ['San Isidro', -34.471, -58.529], ['Beccar', -34.462, -58.534],
+    ['Boulogne', -34.495, -58.565], ['Victoria', -34.453, -58.549], ['San Fernando', -34.443, -58.559],
+    ['Tigre', -34.426, -58.580], ['Nordelta', -34.402, -58.648], ['Don Torcuato', -34.493, -58.627],
+    ['San Martín', -34.575, -58.537], ['Villa Ballester', -34.548, -58.555], ['Pilar', -34.459, -58.914],
+    ['Escobar', -34.348, -58.794], ['Ingeniero Maschwitz', -34.383, -58.743], ['Garín', -34.424, -58.761],
+    ['Maquinista Savio', -34.405, -58.791], ['Matheu', -34.386, -58.827]
+  ]),
+  ...Z('GBA Zona Oeste', [
+    ['Caseros', -34.605, -58.563], ['Ciudadela', -34.636, -58.542], ['Ramos Mejía', -34.641, -58.565],
+    ['Haedo', -34.645, -58.594], ['Morón', -34.653, -58.619], ['Castelar', -34.652, -58.645],
+    ['Ituzaingó', -34.659, -58.666], ['Hurlingham', -34.588, -58.639], ['San Justo', -34.682, -58.561],
+    ['Merlo', -34.665, -58.729], ['Moreno', -34.650, -58.789]
+  ]),
+  ...Z('GBA Zona Sur', [
+    ['Avellaneda', -34.662, -58.365], ['Lanús', -34.703, -58.395], ['Banfield', -34.744, -58.395],
+    ['Lomas de Zamora', -34.761, -58.406], ['Temperley', -34.776, -58.397], ['Adrogué', -34.800, -58.384],
+    ['Burzaco', -34.828, -58.394], ['Monte Grande', -34.818, -58.468], ['Ezeiza', -34.853, -58.523],
+    ['Bernal', -34.707, -58.280], ['Quilmes', -34.720, -58.254], ['Berazategui', -34.763, -58.212],
+    ['Florencio Varela', -34.807, -58.276], ['La Plata', -34.921, -57.955]
+  ])
 ];
+
+// <option>s del selector de barrio, agrupadas por zona
+export const barrioOptions = (actual) => ZONAS.map((z) => `<optgroup label="${z}">${BARRIOS.filter((b) => b[3] === z)
+  .map(([n]) => `<option${actual === n ? ' selected' : ''}>${n}</option>`).join('')}</optgroup>`).join('');
 
 export const label = (lista, clave) => (lista.find((x) => x[0] === clave) || [clave, clave])[1];
 
