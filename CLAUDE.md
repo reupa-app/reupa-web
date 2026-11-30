@@ -44,7 +44,7 @@ Hecho: ingreso con código por mail, explorar con tarjetas y filtros (categoría
 detalle con tope, depósito y "Lo que ofrece este equipo", publicar (mín. 3 fotos, guía de fotos, marca, modelo, edad,
 características, datos de butacas), chat con filtro de contacto, reservas con estados y reseñas, agradecimientos,
 pestaña Comunidad (impacto, Embajadora, muro, padrinazgo "próximamente"), pedidos con varias modalidades,
-reportar y bloquear, perfil con números, textos legales (borrador, faltan datos del titular).
+reportar y bloquear, perfil con números, textos legales (borrador; titular Aires de Humahuaca SRL, falta domicilio legal).
 
 Pendiente, en orden sugerido:
 1. Servicios externos: Mercado Pago (pago y depósito retenido), verificación por SMS e identidad.
