@@ -33,6 +33,8 @@ export async function list(ctx) {
     st.impactoBarrio = p.barrio;
   }
   const imp = st.impacto;
+  // Solo para administradoras: números de la prueba, siempre frescos
+  const nums = p.admin ? await api.numerosPrueba().catch(() => null) : null;
   const items = st.mod ? st.items.filter((x) => x.modalidades.includes(st.mod)) : st.items;
   const it = items[st.idx];
   const cats = [['', 'Todos'], ...CATEGORIAS];
@@ -63,7 +65,22 @@ export async function list(ctx) {
         <a class="btn sm" href="#/publicar">Publicar un equipo</a>
       </div>`;
 
+  const panel = nums ? `<a class="card admin-nums" href="#/explorar" id="nums" title="Tocá para actualizar">
+      <span class="admin-title">📊 Tu prueba · solo lo ves vos</span>
+      <div class="admin-grid">
+        <div><strong>${nums.registradas}</strong><span>registradas</span></div>
+        <div><strong>${nums.mamas_que_publicaron}</strong><span>publicaron</span></div>
+        <div><strong>${nums.equipos_publicados}</strong><span>equipos</span></div>
+        <div><strong>${nums.pedidos_de_equipos}</strong><span>pedidos</span></div>
+        <div><strong>${nums.concretados}</strong><span>concretados</span></div>
+        <div><strong>${nums.busquedas_publicadas}</strong><span>búsquedas</span></div>
+        <div><strong>${nums.agradecimientos}</strong><span>gracias</span></div>
+        <div class="${Number(nums.reportes_nuevos) ? 'alert' : ''}"><strong>${nums.reportes_nuevos}</strong><span>reportes nuevos</span></div>
+      </div>
+    </a>` : '';
+
   const html = `<main class="screen">
+    ${panel}
     <div class="between">
       <h1 class="h1">Cerca tuyo</h1>
       <label class="sr" for="radio">Distancia</label>
@@ -86,6 +103,7 @@ export async function list(ctx) {
     r.querySelectorAll('[data-mod]').forEach((b) => b.onclick = () => { st.mod = b.dataset.mod; st.idx = 0; ctx.refresh(); });
     r.querySelector('#radio').onchange = (e) => { st.radio = Number(e.target.value); ctx.refresh(); };
     const s = r.querySelector('#skip'); if (s) s.onclick = () => { st.idx++; ctx.refresh(); };
+    const n = r.querySelector('#nums'); if (n) n.onclick = (e) => { e.preventDefault(); ctx.refresh(); };
     const a = r.querySelector('#again'); if (a) a.onclick = () => { st.idx = 0; ctx.refresh(); };
   };
   return { html, mount };

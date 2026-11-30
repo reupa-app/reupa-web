@@ -187,3 +187,12 @@ input[type="range"] { width: 100%; accent-color: var(--green); }
 .thanks-who { font-weight: 800; color: var(--coral-ink); }
 .thanks p { font-size: 16px; line-height: 1.45; color: var(--ink); }
 .info a { color: inherit; font-weight: 800; }
+
+/* Números de la prueba (solo administradoras) */
+.admin-nums { background: var(--ink2); color: #fff; text-decoration: none; gap: 10px; }
+.admin-title { font-size: 13px; font-weight: 800; opacity: .85; }
+.admin-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 6px; }
+.admin-grid div { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.admin-grid strong { font-size: 22px; font-weight: 800; line-height: 1.1; }
+.admin-grid span { font-size: 11px; opacity: .85; line-height: 1.2; }
+.admin-grid .alert strong { color: var(--peach); }

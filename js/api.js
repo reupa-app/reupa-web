@@ -197,3 +197,10 @@ export async function desbloquear(uid, otraId) {
 export async function myBloqueos(uid) {
   return ok(await sb.from('bloqueos').select('bloqueada_id').eq('bloqueadora_id', uid));
 }
+
+// ---------- Administración ----------
+// Números de la prueba: la base solo los devuelve a perfiles marcados como admin
+export async function numerosPrueba() {
+  const rows = ok(await sb.rpc('numeros_prueba'));
+  return rows[0] || null;
+}
