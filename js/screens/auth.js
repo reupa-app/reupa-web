@@ -11,7 +11,7 @@ export async function login() {
       <h1 style="margin:0">${WORDMARK(46)}</h1>
       <p style="font-size:20px;font-weight:700;color:var(--coral)">de mamá a mamá</p>
     </div>
-    <p class="lead" style="max-width:320px">Alquilá, prestá o regalá los equipos que tu bebé ya no usa. Encontrá lo que necesitás cerca tuyo.</p>
+    <p class="lead" style="max-width:320px">Alquilá, prestá, regalá o vendé los equipos que tu bebé ya no usa. Encontrá lo que necesitás cerca tuyo.</p>
 
     <form id="f-mail" class="stack" style="width:100%;text-align:left;margin-top:8px">
       <label class="field">Tu mail

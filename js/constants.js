@@ -20,7 +20,7 @@ export const ESTADOS_EQUIPO = [
 ];
 
 export const MODALIDADES = [
-  ['alquiler', 'Alquiler'], ['prestamo', 'Préstamo'], ['regalo', 'Regalo']
+  ['alquiler', 'Alquiler'], ['prestamo', 'Préstamo'], ['regalo', 'Regalo'], ['venta', 'Venta']
 ];
 
 export const ESTADOS_RESERVA = {
@@ -140,7 +140,7 @@ export const MOTIVOS_REPORTE = [
 
 export const modalidadesTxt = (mods) => {
   const m = (mods || []).filter(Boolean);
-  if (!m.length || m.length === 3) return 'Préstamo, alquiler o regalo';
+  if (!m.length || ['alquiler', 'prestamo', 'regalo'].every((x) => m.includes(x))) return 'Préstamo, alquiler o regalo';
   const t = m.map((x) => label(MODALIDADES, x));
   return [t[0], ...t.slice(1).map((x) => x.toLowerCase())].join(' o ');
 };

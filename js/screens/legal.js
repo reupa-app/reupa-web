@@ -2,7 +2,7 @@
 // BORRADOR: revisar con una abogada antes del lanzamiento abierto.
 import { esc, icon } from '../ui.js';
 
-const ACTUALIZADO = '29 de noviembre de 2026';
+const ACTUALIZADO = '30 de noviembre de 2026';
 const MAIL = 'hola@comadre.ar';
 const TITULAR = 'Aires de Humahuaca SRL, CUIT 30-71620061-9, con domicilio en Ex Ruta 9 s/n, Humahuaca (CP 4630), Provincia de Jujuy';
 
@@ -12,13 +12,13 @@ const PAGES = {
   terminos: {
     title: 'Términos y condiciones',
     body: `
-      <p class="lead">Bienvenida a Co-madrear, una comunidad para alquilar, prestar o regalar equipos para bebés entre mamás que viven cerca. Al crear tu cuenta aceptás estos términos. Leelos con calma; si algo no te queda claro, escribinos a ${mail}.</p>
+      <p class="lead">Bienvenida a Co-madrear, una comunidad para alquilar, prestar, regalar o vender equipos para bebés entre mamás que viven cerca. Al crear tu cuenta aceptás estos términos. Leelos con calma; si algo no te queda claro, escribinos a ${mail}.</p>
 
       <h2 class="h3">1. Quiénes somos</h2>
       <p>Co-madrear es un servicio de ${TITULAR} (en adelante, "Co-madrear"). Podés contactarnos en ${mail}.</p>
 
       <h2 class="h3">2. Qué es Co-madrear (y qué no)</h2>
-      <p>Co-madrear es un punto de encuentro: te ayuda a encontrar equipos cerca, chatear con otras mamás y llevar registro de las reservas. <strong>No somos dueñas de los equipos, no los revisamos ni intervenimos en la entrega.</strong> Cada acuerdo (alquiler, préstamo o regalo) es entre las dos personas que lo hacen.</p>
+      <p>Co-madrear es un punto de encuentro: te ayuda a encontrar equipos cerca, chatear con otras mamás y llevar registro de las reservas. <strong>No somos dueñas de los equipos, no los revisamos ni intervenimos en la entrega.</strong> Cada acuerdo (alquiler, préstamo, regalo o venta) es entre las dos personas que lo hacen.</p>
 
       <h2 class="h3">3. Quién puede usarla</h2>
       <ul>
@@ -33,13 +33,14 @@ const PAGES = {
         <li>Las fotos y la descripción tienen que mostrar el estado real, incluidos los detalles o fallas.</li>
         <li>No publiques fotos donde se vean caras de chicos ni datos personales.</li>
         <li>No se pueden publicar equipos retirados del mercado por fallas de seguridad, butacas o huevitos que hayan tenido un choque o estén vencidos, medicamentos, leche de fórmula abierta, ni nada ilegal o peligroso.</li>
-        <li>En un alquiler, el cobro total nunca puede superar el valor de un equipo nuevo similar.</li>
+        <li>En un alquiler, el cobro total nunca puede superar el valor de un equipo nuevo similar. En una venta, el precio tampoco.</li>
+        <li>Si vendés un equipo, garantizás que es tuyo, que funciona y que está como lo describiste. Las butacas y huevitos siguen las mismas reglas de seguridad para venderse que para prestarse.</li>
         <li>Podemos pausar o borrar publicaciones que no cumplan estas reglas.</li>
       </ul>
 
       <h2 class="h3">5. Reservas, pagos y depósitos</h2>
       <ul>
-        <li>En esta etapa, <strong>los pagos y depósitos se acuerdan y se hacen directamente entre las dos mamás</strong>, fuera de la app. Co-madrear no recibe ni guarda dinero.</li>
+        <li>En esta etapa, <strong>los pagos, las ventas y los depósitos se acuerdan y se hacen directamente entre las dos mamás</strong>, fuera de la app. Co-madrear no recibe ni guarda dinero. En una venta, revisá el equipo antes de pagar.</li>
         <li>La app calcula un precio y un depósito sugeridos según lo que cargó quien publica. Si acuerdan algo distinto, es decisión de ustedes.</li>
         <li>Quien recibe un equipo se compromete a cuidarlo, usarlo según las instrucciones del fabricante y devolverlo en el plazo y estado acordados.</li>
         <li>Si un equipo se daña o se pierde, lo resuelven entre las dos; el depósito sirve para eso. Si no llegan a un acuerdo, podés escribirnos y vamos a tratar de ayudar, pero no somos responsables de cubrir el daño.</li>
@@ -48,10 +49,10 @@ const PAGES = {
       </ul>
 
       <h2 class="h3">6. Comisión</h2>
-      <p>Durante la etapa de lanzamiento, usar Co-madrear no tiene costo ni comisión. Si en el futuro cobramos algo, te vamos a avisar antes y vas a poder decidir si seguís usándola.</p>
+      <p>Durante la etapa de lanzamiento, usar Co-madrear no tiene costo ni comisión, tampoco en las ventas. Si en el futuro cobramos algo, te vamos a avisar antes y vas a poder decidir si seguís usándola.</p>
 
       <h2 class="h3">7. Convivencia</h2>
-      <p>Esperamos trato respetuoso en el chat, en las reseñas y en los encuentros. No se permite acosar, discriminar, engañar, hacer spam ni usar la app para vender productos de forma comercial. Las reseñas tienen que ser honestas y sobre una experiencia real.</p>
+      <p>Esperamos trato respetuoso en el chat, en las reseñas y en los encuentros. No se permite acosar, discriminar, engañar, hacer spam ni usar la app como un comercio: se pueden vender equipos propios usados, no revender ni vender productos nuevos de forma comercial. Las reseñas tienen que ser honestas y sobre una experiencia real.</p>
 
       <h2 class="h3">8. Suspensión de cuentas</h2>
       <p>Si una cuenta no cumple estos términos o las normas de seguridad, actuamos de forma gradual: primero un aviso, después la pérdida de beneficios (como la insignia Fundadora o Embajadora) y, si se repite, la suspensión. Ante algo grave, que ponga en riesgo a otras mamás o a sus bebés, podemos suspender la cuenta de inmediato. También podés cerrar tu cuenta cuando quieras escribiéndonos a ${mail}.</p>

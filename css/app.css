@@ -79,6 +79,7 @@ img { display: block; max-width: 100%; }
 .tag.alquiler { background: var(--green); color: #fff; }
 .tag.prestamo { background: var(--sage-l); color: var(--ink); }
 .tag.regalo { background: var(--coral-l); color: var(--coral-ink); }
+.tag.venta { background: #F3E6C8; color: #6B4E12; }
 .tag.gray { background: #ECEDEA; color: var(--muted); }
 .tag.warn { background: var(--warn-l); color: var(--warn-ink); }
 .tag.ok { background: var(--sage-l); color: var(--ink); }
