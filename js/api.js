@@ -17,9 +17,16 @@ const ok = ({ data, error }) => { if (error) throw error; return data; };
 // ---------- Sesión ----------
 export async function session() { const { data } = await sb.auth.getSession(); return data.session; }
 export function onAuth(cb) { sb.auth.onAuthStateChange((_e, s) => cb(s)); }
-export async function sendLogin(email) {
+// Código por mail: solo para crear la cuenta o recuperar la contraseña
+export async function sendCode(email, crear) {
   const redirect = location.origin + location.pathname;
-  ok(await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: redirect, shouldCreateUser: true } }));
+  ok(await sb.auth.signInWithOtp({ email, options: { emailRedirectTo: redirect, shouldCreateUser: !!crear } }));
+}
+export async function loginPassword(email, password) {
+  ok(await sb.auth.signInWithPassword({ email, password }));
+}
+export async function setPassword(password) {
+  ok(await sb.auth.updateUser({ password, data: { tiene_password: true } }));
 }
 export async function verifyCode(email, token) {
   ok(await sb.auth.verifyOtp({ email, token, type: 'email' }));

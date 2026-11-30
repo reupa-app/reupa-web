@@ -4,7 +4,16 @@ import { GOOGLE_ENABLED, INSTAGRAM } from '../config.js';
 import { BARRIOS } from '../constants.js';
 import { esc, icon, LOGO, WORDMARK, toast, errMsg, instaLink } from '../ui.js';
 
+// Después de entrar con un código (cuenta nueva u "olvidé mi contraseña") hay que elegir contraseña.
+// Se recuerda en el navegador porque al entrar la app se redibuja.
+const FLAG = 'comadrear_elegir_password';
+const recordar = (v) => { try { v ? localStorage.setItem(FLAG, '1') : localStorage.removeItem(FLAG); } catch (_) {} };
+export const debeElegirPassword = () => { try { return localStorage.getItem(FLAG) === '1'; } catch (_) { return false; } };
+
+const st = { modo: 'entrar' }; // entrar | crear | olvide
+
 export async function login() {
+  const titulo = { entrar: 'Ingresar', crear: 'Crear cuenta', olvide: 'Recuperar contraseña' }[st.modo];
   const html = `<main class="screen full center" style="gap:20px;padding-top:40px">
     <div class="welcome-logo">${LOGO}</div>
     <div class="stack" style="gap:6px;align-items:center">
@@ -13,17 +22,28 @@ export async function login() {
     </div>
     <p class="lead" style="max-width:320px">Alquilá, prestá, regalá o vendé los equipos que tu bebé ya no usa. Encontrá lo que necesitás cerca tuyo.</p>
 
-    <form id="f-mail" class="stack" style="width:100%;text-align:left;margin-top:8px">
+    <div class="seg" role="tablist" aria-label="Ingresar o crear cuenta" style="width:100%">
+      <button role="tab" data-modo="entrar" aria-selected="${st.modo !== 'crear'}">Ingresar</button>
+      <button role="tab" data-modo="crear" aria-selected="${st.modo === 'crear'}">Crear cuenta</button>
+    </div>
+
+    <form id="f-mail" class="stack" style="width:100%;text-align:left">
+      ${st.modo === 'olvide' ? `<p class="h3">${titulo}</p><p class="small">Te mandamos un código a tu mail y elegís una contraseña nueva. Si te registraste antes de que existieran las contraseñas, también es por acá.</p>` : ''}
       <label class="field">Tu mail
         <input id="mail" type="email" inputmode="email" autocomplete="email" required placeholder="nombre@mail.com">
       </label>
-      <label class="check"><input id="soy" type="checkbox" required><span>Soy mamá y acepto los <a href="#/legal/terminos">términos</a>, la <a href="#/legal/privacidad">política de privacidad</a> y las <a href="#/legal/normas">normas de seguridad</a> de Co-madrear.</span></label>
-      <button class="btn" id="b-mail">Entrar o crear cuenta</button>
+      ${st.modo === 'entrar' ? `<label class="field">Contraseña
+        <input id="pass" type="password" autocomplete="current-password" required placeholder="Tu contraseña">
+      </label>` : ''}
+      ${st.modo === 'crear' ? `<label class="check"><input id="soy" type="checkbox" required><span>Soy mamá y acepto los <a href="#/legal/terminos">términos</a>, la <a href="#/legal/privacidad">política de privacidad</a> y las <a href="#/legal/normas">normas de seguridad</a> de Co-madrear.</span></label>` : ''}
+      <button class="btn" id="b-mail">${st.modo === 'entrar' ? 'Ingresar' : 'Mandarme el código'}</button>
+      ${st.modo === 'entrar' ? '<button type="button" class="link" data-modo="olvide" style="align-self:center">Olvidé mi contraseña</button>'
+        : st.modo === 'olvide' ? '<button type="button" class="link" data-modo="entrar" style="align-self:center">Volver a ingresar</button>' : ''}
     </form>
 
     <form id="f-code" class="stack" style="width:100%;text-align:left;display:none">
       <div class="info">${icon('chat', 20)}<span id="sent-msg"></span></div>
-      <label class="field">¿Te llegó un código? Escribilo acá
+      <label class="field">Código del mail
         <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="12345678">
       </label>
       <button class="btn" id="b-code">Confirmar código</button>
@@ -42,28 +62,85 @@ export async function login() {
   const mount = (r) => {
     const fMail = r.querySelector('#f-mail'), fCode = r.querySelector('#f-code');
     let email = '';
+    const redibujar = () => { const m = r.querySelector('#mail').value; const v = login(); v.then((x) => { r.innerHTML = x.html; x.mount(r); r.querySelector('#mail').value = m; }); };
+    r.querySelectorAll('[data-modo]').forEach((b) => b.onclick = () => { st.modo = b.dataset.modo; redibujar(); });
+
     fMail.onsubmit = async (e) => {
       e.preventDefault();
       email = r.querySelector('#mail').value.trim().toLowerCase();
-      const b = r.querySelector('#b-mail'); b.disabled = true; b.textContent = 'Enviando…';
+      const b = r.querySelector('#b-mail'); const txt = b.textContent; b.disabled = true;
       try {
-        await api.sendLogin(email);
-        r.querySelector('#sent-msg').innerHTML = `Te mandamos un mail a <strong>${esc(email)}</strong>. Copiá el código que te llegó y escribilo acá abajo. Si no lo ves, revisá Spam o Promociones.`;
+        if (st.modo === 'entrar') {
+          b.textContent = 'Ingresando…';
+          await api.loginPassword(email, r.querySelector('#pass').value); // al entrar, la app se redibuja sola
+          return;
+        }
+        b.textContent = 'Enviando…';
+        await api.sendCode(email, st.modo === 'crear');
+        r.querySelector('#sent-msg').innerHTML = `Te mandamos un código a <strong>${esc(email)}</strong>. Escribilo acá abajo. Si no lo ves, revisá Spam o Promociones.`;
         fMail.style.display = 'none'; fCode.style.display = 'flex';
-      } catch (err) { toast(errMsg(err), 'error'); }
-      b.disabled = false; b.textContent = 'Entrar o crear cuenta';
+        r.querySelector('.seg').style.display = 'none';
+      } catch (err) {
+        const m = (err && err.message) || '';
+        if (/invalid login credentials/i.test(m)) toast('Mail o contraseña incorrectos. Si nunca elegiste una contraseña, tocá "Olvidé mi contraseña".', 'error');
+        else if (/signups not allowed|user not found/i.test(m)) toast('No encontramos una cuenta con ese mail. Tocá "Crear cuenta".', 'error');
+        else if (/email not confirmed/i.test(m)) toast('Tu mail todavía no está confirmado. Tocá "Olvidé mi contraseña" para recibir un código.', 'error');
+        else toast(errMsg(err), 'error');
+      }
+      b.disabled = false; b.textContent = txt;
     };
     fCode.onsubmit = async (e) => {
       e.preventDefault();
       const code = r.querySelector('#code').value.replace(/\D/g, '');
       if (code.length < 6) { toast('Revisá el código: tiene que tener todos los números del mail', 'error'); return; }
       const b = r.querySelector('#b-code'); b.disabled = true;
-      try { await api.verifyCode(email, code); } // al entrar, la sesión cambia y la app se redibuja sola
-      catch (err) { toast('Código incorrecto o vencido', 'error'); b.disabled = false; }
+      recordar(true); // después de entrar, pedimos la contraseña
+      try { await api.verifyCode(email, code); }
+      catch (err) { recordar(false); toast('Código incorrecto o vencido', 'error'); b.disabled = false; }
     };
-    r.querySelector('#b-other').onclick = () => { fCode.style.display = 'none'; fMail.style.display = 'flex'; };
+    r.querySelector('#b-other').onclick = () => { fCode.style.display = 'none'; fMail.style.display = 'flex'; r.querySelector('.seg').style.display = ''; };
     const g = r.querySelector('#b-google');
     if (g) g.onclick = () => api.loginGoogle().catch((err) => toast(errMsg(err), 'error'));
+  };
+  return { html, mount, chrome: 'none' };
+}
+
+// Elegir contraseña (cuenta nueva o recuperación)
+export async function elegirPassword(ctx) {
+  const html = `<main class="screen full" style="padding-top:28px">
+    <h1 class="h1">Elegí tu contraseña</h1>
+    <p class="lead">La vas a usar para ingresar, junto con tu mail. Así no necesitás un código cada vez.</p>
+    <form id="f" class="stack" style="gap:16px">
+      <label class="field">Contraseña
+        <input id="p1" type="password" autocomplete="new-password" minlength="8" required placeholder="Mínimo 8 caracteres">
+      </label>
+      <label class="field">Repetila
+        <input id="p2" type="password" autocomplete="new-password" minlength="8" required>
+      </label>
+      <label class="check"><input id="ver" type="checkbox"><span>Mostrar contraseña</span></label>
+      <button class="btn" id="b">Guardar contraseña</button>
+    </form>
+  </main>`;
+  const mount = (r) => {
+    const p1 = r.querySelector('#p1'), p2 = r.querySelector('#p2');
+    r.querySelector('#ver').onchange = (e) => { p1.type = p2.type = e.target.checked ? 'text' : 'password'; };
+    r.querySelector('#f').onsubmit = async (e) => {
+      e.preventDefault();
+      if (p1.value.length < 8) { toast('La contraseña tiene que tener al menos 8 caracteres.', 'error'); return; }
+      if (p1.value !== p2.value) { toast('Las dos contraseñas no coinciden.', 'error'); return; }
+      const b = r.querySelector('#b'); b.disabled = true;
+      try {
+        await api.setPassword(p1.value);
+        recordar(false); st.modo = 'entrar';
+        toast('¡Listo! Desde ahora ingresás con tu mail y tu contraseña.');
+        ctx.refresh();
+      } catch (err) {
+        const m = (err && err.message) || '';
+        toast(/weak|short|least/i.test(m) ? 'Esa contraseña es muy fácil. Probá con una más larga, con letras y números.'
+          : /same/i.test(m) ? 'Tiene que ser distinta de la anterior.' : errMsg(err), 'error');
+        b.disabled = false;
+      }
+    };
   };
   return { html, mount, chrome: 'none' };
 }
