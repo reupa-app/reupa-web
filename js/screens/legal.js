@@ -1,10 +1,10 @@
 // Términos y condiciones, política de privacidad y normas de seguridad.
-// BORRADOR: revisar con una abogada antes del lanzamiento y completar los datos entre [corchetes].
+// BORRADOR: revisar con una abogada antes del lanzamiento abierto.
 import { esc, icon } from '../ui.js';
 
 const ACTUALIZADO = '29 de noviembre de 2026';
 const MAIL = 'hola@comadre.ar';
-const TITULAR = '[Nombre y apellido o razón social del titular], CUIT [00-00000000-0], con domicilio en [domicilio], Ciudad Autónoma de Buenos Aires';
+const TITULAR = 'Aires de Humahuaca SRL, CUIT 30-71620061-9, con domicilio en Ex Ruta 9 s/n, Humahuaca (CP 4630), Provincia de Jujuy';
 
 const mail = `<a href="mailto:${MAIL}">${MAIL}</a>`;
 
