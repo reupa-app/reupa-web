@@ -1,6 +1,6 @@
 # Co-madrear · de mamá a mamá
 
-Web app (instalable en el celular) para alquilar, prestar o regalar equipos para bebés entre mamás cerca.
+Web app (instalable en el celular) para alquilar, prestar, regalar o vender equipos para bebés entre mamás cerca.
 
 - Sin instalación ni compilación: HTML, CSS y JavaScript.
 - Datos, login y fotos: Supabase (proyecto "Reupa").

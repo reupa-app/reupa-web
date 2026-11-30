@@ -11,9 +11,11 @@ export async function view(ctx) {
   const pendientes = reservas.filter((x) => x.proveedora_id === ctx.uid && x.estado === 'pendiente').length;
   const hechas = reservas.filter((x) => ['aceptada', 'en_curso', 'finalizada'].includes(x.estado)).length;
   // Estado de cada equipo según su reserva activa (si tiene)
-  const VERBO = { alquiler: 'Alquilado', prestamo: 'Prestado', regalo: 'Regalado' };
+  const VERBO = { alquiler: 'Alquilado', prestamo: 'Prestado', regalo: 'Regalado', venta: 'Vendido' };
   const estadoDe = (e) => {
     const r = reservas.find((x) => x.equipo_id === e.id && x.proveedora_id === ctx.uid && ['aceptada', 'en_curso'].includes(x.estado));
+    const cerrada = reservas.find((x) => x.equipo_id === e.id && x.estado === 'finalizada' && ['regalo', 'venta'].includes(x.modalidad));
+    if (!r && cerrada && !e.disponible) return VERBO[cerrada.modalidad];
     if (!r) return e.disponible ? 'Disponible' : 'Pausado';
     if (r.estado === 'aceptada') return `Reservado desde el ${fecha(r.fecha_inicio)}`;
     return VERBO[r.modalidad] + (r.fecha_fin ? ` hasta el ${fecha(r.fecha_fin)}` : '');

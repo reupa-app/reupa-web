@@ -62,11 +62,12 @@ export async function detail(ctx, id) {
 
   const valor = Number(e.valor_nuevo);
   const isRent = st.mod === 'alquiler';
+  const isSale = st.mod === 'venta';
   const raw = isRent && dur ? dur.raw : 0;
   const total = Math.min(raw, valor);
-  const deposito = st.mod === 'regalo' ? 0 : Math.round(valor * e.deposito_pct / 100);
+  const deposito = ['regalo', 'venta'].includes(st.mod) ? 0 : Math.round(valor * e.deposito_pct / 100);
   const fin = isRent && dur ? isoDate(addDays(new Date(st.inicio + 'T12:00:00'), dur.days)) : null;
-  const cta = isRent ? 'Solicitar reserva' : st.mod === 'prestamo' ? 'Pedir prestado' : 'Pedir este regalo';
+  const cta = isRent ? 'Solicitar reserva' : isSale ? 'Quiero comprarlo' : st.mod === 'prestamo' ? 'Pedir prestado' : 'Pedir este regalo';
 
   const html = `<main class="screen full" style="padding-top:0">
     <div class="hero">
@@ -108,6 +109,9 @@ export async function detail(ctx, id) {
       <div class="chips">${durs.map((x) => `<button class="chip" data-dur="${x.k}" aria-pressed="${st.dur === x.k}">${x.l}</button>`).join('')}</div>
       <label class="field">Desde
         <input type="date" id="inicio" value="${st.inicio}" min="${isoDate(new Date())}">
+      </label>` : isSale ? `
+      <label class="field">¿Cuándo te gustaría retirarlo?
+        <input type="date" id="inicio" value="${st.inicio}" min="${isoDate(new Date())}">
       </label>` : `
       <label class="field">¿Desde cuándo lo necesitás?
         <input type="date" id="inicio" value="${st.inicio}" min="${isoDate(new Date())}">
@@ -118,7 +122,9 @@ export async function detail(ctx, id) {
         ${raw > valor ? `<p class="err" style="font-size:13px">Tope aplicado: un alquiler nunca cuesta más que el equipo nuevo (${money(valor)}). Sin el tope serían ${money(raw)}.</p>` : ''}` : ''}
       ${deposito ? `<div class="line"><span>Depósito (${e.deposito_pct}% del valor nuevo)</span><strong>${money(deposito)}</strong></div>
         <p class="small">Se devuelve completo cuando las dos confirman la devolución.</p>` : ''}
-      ${!isRent && !deposito ? '<p class="small">Es un regalo: no hay pago ni depósito. ¡Que siga circulando!</p>' : ''}
+      ${isSale ? `<div class="line"><span>Precio de venta</span><strong>${money(e.precio_venta)}</strong></div>
+        <p class="small">Nuevo costaría ${money(valor)}: te ahorrás ${money(valor - e.precio_venta)}.</p>` : ''}
+      ${st.mod === 'regalo' ? '<p class="small">Es un regalo: no hay pago ni depósito. ¡Que siga circulando!</p>' : ''}
       <div class="line"><span>Comisión Co-madrear</span><strong style="color:var(--green)">$ 0 · etapa de lanzamiento</strong></div>
     </div>
 
@@ -148,10 +154,11 @@ export async function detail(ctx, id) {
         const c = await api.getOrCreateConversation(e.id, ctx.uid);
         await api.createReserva({
           equipo_id: e.id, conversacion_id: c.id, solicitante_id: ctx.uid, proveedora_id: e.proveedora_id,
-          modalidad: st.mod, fecha_inicio: st.inicio, fecha_fin: fin, precio_total: isRent ? total : 0
+          modalidad: st.mod, fecha_inicio: st.inicio, fecha_fin: fin, precio_total: isRent ? total : isSale ? Number(e.precio_venta) : 0
         });
         const txt = isRent
           ? `¡Hola! Te envié una solicitud de alquiler por ${dur.l}, desde el ${fecha(st.inicio)}.`
+          : isSale ? `¡Hola! Me interesa comprarlo. ¿Podría retirarlo el ${fecha(st.inicio)}?`
           : `¡Hola! Te envié una solicitud de ${st.mod === 'prestamo' ? 'préstamo' : 'regalo'}, desde el ${fecha(st.inicio)}.`;
         await api.sendMessage(c.id, ctx.uid, txt);
         lastSent = { prov: prov.nombre_visible, titulo: e.titulo, convId: c.id, mod: st.mod };
@@ -171,6 +178,7 @@ export async function sent(ctx) {
     'Coordinan el encuentro por el chat de Co-madrear.',
     'Se encuentran en un lugar público y revisan el equipo juntas.',
     mod === 'regalo' ? '¡Listo! Y cuando ya no lo uses, pasalo a otra mamá.'
+      : mod === 'venta' ? 'Le pagás a ella en el encuentro, después de revisarlo. ¡Y cuando ya no lo uses, que siga circulando!'
       : `Cuando termines, se lo devolvés a ${esc(prov)}${mod === 'alquiler' ? ' y te devuelve el depósito' : ''}.`
   ];
   const html = `<main class="screen full center" style="gap:18px;text-align:center">

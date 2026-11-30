@@ -22,7 +22,7 @@ export async function list(ctx) {
     const when = r.fecha_fin ? `del ${fecha(r.fecha_inicio)} al ${fecha(r.fecha_fin)}` : `desde el ${fecha(r.fecha_inicio)}`;
     const btns = [];
     if (isProv && r.estado === 'pendiente') btns.push(['rechazada', 'Rechazar', 'light'], ['aceptada', 'Aceptar', '']);
-    if (isProv && r.estado === 'aceptada') btns.push([r.modalidad === 'regalo' ? 'finalizada' : 'en_curso', 'Ya lo entregué', '']);
+    if (isProv && r.estado === 'aceptada') btns.push([['regalo', 'venta'].includes(r.modalidad) ? 'finalizada' : 'en_curso', 'Ya lo entregué', '']);
     if (isProv && r.estado === 'en_curso') btns.push(['finalizada', 'Confirmar devolución', '']);
     if (!isProv && ['pendiente', 'aceptada'].includes(r.estado)) btns.push(['cancelada', 'Cancelar solicitud', 'light']);
     const canReview = r.estado === 'finalizada' && !reviewed.has(r.id);
@@ -33,7 +33,8 @@ export async function list(ctx) {
         <div class="stack" style="gap:3px;flex:1;min-width:0">
           <strong>${esc(r.equipos?.titulo || 'Equipo')}</strong>
           <span class="small">${label(MODALIDADES, r.modalidad)} ${isProv ? 'para' : 'de'} ${esc(who)} · ${when}</span>
-          ${r.modalidad !== 'regalo' ? `<span class="small" style="font-weight:700">${r.precio_total > 0 ? money(r.precio_total) + ' · ' : ''}Depósito ${money(r.deposito)}</span>` : ''}
+          ${r.modalidad === 'venta' ? `<span class="small" style="font-weight:700">${money(r.precio_total)}</span>`
+        : r.modalidad !== 'regalo' ? `<span class="small" style="font-weight:700">${r.precio_total > 0 ? money(r.precio_total) + ' · ' : ''}Depósito ${money(r.deposito)}</span>` : ''}
         </div>
         <span class="tag ${TAG[r.estado]}">${ESTADOS_RESERVA[r.estado]}</span>
       </div>

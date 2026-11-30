@@ -12,7 +12,9 @@ Leer esto al empezar cada sesión. Resume lo decidido en los documentos de la du
 
 ## Producto
 - **Nombre:** Co-madrear ("de mamá a mamá"). Antes se llamaba **Re-UPA**; los documentos y el prototipo todavía dicen Re-UPA. El proyecto de Supabase se llama "Reupa".
-- Marketplace circular de equipos para bebés entre mamás: **alquiler, préstamo o regalo**. Sin stock propio.
+- Marketplace circular de equipos para bebés entre mamás: **alquiler, préstamo, regalo o venta**. Sin stock propio.
+  La venta se adelantó de la Etapa 3 a la prueba de la Etapa 0 (30/11/2026): fue el primer pedido de las probadoras.
+  Precio de venta ≤ valor nuevo, sin comisión ni depósito; al finalizar una venta o un regalo, el equipo se despublica solo.
 - Lanzamiento en CABA; expansión posterior a otras ciudades y a España (prever multi-país, moneda e idioma).
 - Colores verde salvia y coral. Frases: "de mamá a mamá" y "Un planeta para nuestros hijos".
 - Mail de la marca: hola@comadre.ar (envía el código de ingreso).
@@ -34,13 +36,13 @@ Leer esto al empezar cada sesión. Resume lo decidido en los documentos de la du
 | 0. Preparación | dic 2026 – feb 2027 | Prototipo validado con ≥10 mamás, bases legales, cuentas creadas |
 | 1. MVP y beta | mar – may 2027 | 30 mamás de prueba, pagos y depósito con Mercado Pago, checklist con fotos |
 | 2. Lanzamiento CABA | jun – sep 2027 | 500 Fundadoras, Embajadoras, panel de administración |
-| 3. Validación y monetización | oct 2027 – mar 2028 | Comisión, puntos de retiro HOP/Pickit, seguro embebido, venta e intercambio, padrinazgo |
+| 3. Validación y monetización | oct 2027 – mar 2028 | Comisión, puntos de retiro HOP/Pickit, seguro embebido, intercambio, padrinazgo |
 | 4. Expansión | desde abr 2028 | Córdoba, Rosario, piloto en España, Índice de calidad |
 
 Antes de publicar pagos y depósitos: revisión de seguridad por un desarrollador humano.
 
 ## Estado actual (30 nov 2026)
-Hecho: ingreso con código por mail, explorar con tarjetas y filtros (categoría, modalidad, distancia) y banner de impacto,
+Hecho: venta de equipos, ingreso con código por mail, explorar con tarjetas y filtros (categoría, modalidad, distancia) y banner de impacto,
 detalle con tope, depósito y "Lo que ofrece este equipo", publicar (mín. 3 fotos, guía de fotos, marca, modelo, edad,
 características, datos de butacas), chat con filtro de contacto, reservas con estados y reseñas, agradecimientos,
 pestaña Comunidad (impacto, Embajadora, muro, padrinazgo "próximamente"), pedidos con varias modalidades,

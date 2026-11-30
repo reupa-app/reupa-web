@@ -5,17 +5,21 @@ import { RADIO_DEFAULT } from '../config.js';
 import { esc, icon, money, photo } from '../ui.js';
 
 const st = { cat: '', mod: '', radio: RADIO_DEFAULT, idx: 0, items: null, key: '', impacto: null, impactoBarrio: null };
-const MODS = [['', 'Todo'], ['alquiler', 'Alquiler'], ['prestamo', 'Préstamo'], ['regalo', 'Regalo']];
+const MODS = [['', 'Todo'], ['alquiler', 'Alquiler'], ['prestamo', 'Préstamo'], ['regalo', 'Regalo'], ['venta', 'Venta']];
 
 const priceLine = (e) => {
-  if (!e.modalidades.includes('alquiler')) return e.modalidades.includes('prestamo') ? 'Préstamo gratuito' : 'Regalo';
   const parts = [];
-  if (e.precio_dia) parts.push(money(e.precio_dia) + '/día');
-  if (e.precio_semana) parts.push(money(e.precio_semana) + '/sem');
-  if (e.precio_mes) parts.push(money(e.precio_mes) + '/mes');
+  if (e.modalidades.includes('alquiler')) {
+    if (e.precio_dia) parts.push(money(e.precio_dia) + '/día');
+    if (e.precio_semana) parts.push(money(e.precio_semana) + '/sem');
+    if (e.precio_mes) parts.push(money(e.precio_mes) + '/mes');
+  }
+  if (e.modalidades.includes('venta') && e.precio_venta) parts.push('Venta ' + money(e.precio_venta));
+  if (e.modalidades.includes('prestamo')) parts.push('Préstamo gratis');
+  if (e.modalidades.includes('regalo')) parts.push('Regalo');
   return parts.join(' · ');
 };
-const modTag = (mods) => mods.map((m) => `<span class="tag ${m}">${label([['alquiler', 'Alquiler'], ['prestamo', 'Préstamo'], ['regalo', 'Regalo']], m)}</span>`).join(' ');
+const modTag = (mods) => mods.map((m) => `<span class="tag ${m}">${label(MODS, m)}</span>`).join(' ');
 
 export async function list(ctx) {
   const p = ctx.perfil;

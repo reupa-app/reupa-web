@@ -86,6 +86,11 @@ export async function form(ctx) {
         <span class="hint" id="tope">Completá al menos un precio. Ninguno puede superar el valor del equipo nuevo.</span>
       </div>
 
+      <label class="field" id="venta-box">Precio de venta
+        <input id="pventa" inputmode="numeric" placeholder="$">
+        <span class="hint" id="venta-hint">Nunca puede ser más que un equipo nuevo similar.</span>
+      </label>
+
       <div class="stack" id="dep" style="gap:6px">
         <div class="between"><span class="h3">Depósito</span><strong id="dep-v">30% del valor nuevo</strong></div>
         <input type="range" id="pct" min="10" max="100" step="5" value="30" aria-label="Porcentaje del depósito">
@@ -145,8 +150,10 @@ export async function form(ctx) {
       const m = mods();
       $('#precios').style.display = m.includes('alquiler') ? 'flex' : 'none';
       $('#dep').style.display = m.includes('alquiler') || m.includes('prestamo') ? 'flex' : 'none';
+      $('#venta-box').style.display = m.includes('venta') ? 'flex' : 'none';
       $('#valor-hint').textContent = m.includes('alquiler') ? 'Sirve para el tope del alquiler y para calcular el depósito.'
         : m.includes('prestamo') ? 'Sirve para calcular el depósito.'
+        : m.includes('venta') ? 'Sirve para el tope: en Co-madrear nada se vende más caro que nuevo.'
         : 'Nos sirve para calcular cuánto ahorran las mamás de la comunidad. Un número aproximado alcanza.';
       const v = num('#valor'), pct = Number($('#pct').value);
       $('#dep-v').textContent = pct + '% del valor nuevo' + (v ? ' · ' + money(v * pct / 100) : '');
@@ -157,7 +164,7 @@ export async function form(ctx) {
       if (on && mods().length === 1) return; // al menos una
       b.setAttribute('aria-pressed', String(!on)); sync();
     });
-    ['#valor', '#dia', '#sem', '#mes'].forEach((s) => $(s).addEventListener('input', () => { fmtInput($(s)); sync(); }));
+    ['#valor', '#dia', '#sem', '#mes', '#pventa'].forEach((s) => $(s).addEventListener('input', () => { fmtInput($(s)); sync(); }));
     $('#pct').oninput = sync;
     $('#sug').onclick = () => {
       const v = num('#valor');
@@ -175,7 +182,7 @@ export async function form(ctx) {
       const fail = (m) => { err.textContent = m; err.style.display = 'block'; err.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
       const titulo = $('#titulo').value.trim(), categoria = $('#categoria').value;
       const estado = r.querySelector('#estado .chip[aria-pressed="true"]').dataset.v;
-      const m = mods(), v = num('#valor'), d = num('#dia'), s = num('#sem'), me = num('#mes');
+      const m = mods(), v = num('#valor'), d = num('#dia'), s = num('#sem'), me = num('#mes'), pv = num('#pventa');
       if (titulo.length < 3) return fail('Poné un título (mínimo 3 letras).');
       if (!categoria) return fail('Elegí una categoría.');
       const ed = $('#edad-d').value, eh = $('#edad-h').value;
@@ -194,6 +201,10 @@ export async function form(ctx) {
         if (!d && !s && !me) return fail('Para alquilar, completá al menos un precio.');
         if ([d, s, me].some((x) => x > v)) return fail('Un precio supera el valor del equipo nuevo. En Co-madrear un alquiler nunca puede costar más que comprarlo.');
       }
+      if (m.includes('venta')) {
+        if (!pv) return fail('Para vender, completá el precio de venta.');
+        if (pv > v) return fail('El precio de venta supera el valor de un equipo nuevo. En Co-madrear nada se vende más caro que nuevo.');
+      }
       const btn = $('#pub'); btn.disabled = true; btn.textContent = 'Subiendo fotos…';
       try {
         const urls = [];
@@ -207,6 +218,7 @@ export async function form(ctx) {
           marca: $('#marca').value.trim() || null, modelo: $('#modelo').value.trim() || null,
           edad_desde_meses: ed === '' ? null : Number(ed), edad_hasta_meses: eh === '' ? null : Number(eh),
           caracteristicas: [...elegidas],
+          precio_venta: m.includes('venta') ? pv : null,
           fecha_fabricacion: esButaca && fab ? fab + '-01' : null,
           fecha_vencimiento: esButaca && venc ? venc + '-01' : null,
           sin_choques: esButaca ? true : null
