@@ -15,7 +15,8 @@ Leer esto al empezar cada sesión. Resume lo decidido en los documentos de la du
 - Marketplace circular de equipos para bebés entre mamás: **alquiler, préstamo, regalo o venta**. Sin stock propio.
   La venta se adelantó de la Etapa 3 a la prueba de la Etapa 0 (30/11/2026): fue el primer pedido de las probadoras.
   Precio de venta ≤ valor nuevo, sin comisión ni depósito; al finalizar una venta o un regalo, el equipo se despublica solo.
-- Lanzamiento en CABA y Gran Buenos Aires (lista de barrios y localidades en `js/constants.js`, agrupada por zona);
+- Lanzamiento en CABA y Gran Buenos Aires (lista de barrios y localidades en `js/constants.js`, agrupada por zona).
+  Desde el 2/12/2026 también se prueba en Jujuy (zona "Jujuy": barrios de San Salvador y localidades principales);
   expansión posterior a otras ciudades y a España (prever multi-país, moneda e idioma).
 - Colores verde salvia y coral. Frases: "de mamá a mamá" y "Un planeta para nuestros hijos".
 - Mail de la marca: hola@comadre.ar (envía el código para crear la cuenta o recuperar la contraseña).

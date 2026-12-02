@@ -31,7 +31,7 @@ export const ESTADOS_RESERVA = {
 // Barrios y localidades para quien no quiere compartir la ubicación del celular.
 // [nombre, lat, lng, zona]. Coordenadas aproximadas del centro de cada lugar.
 // El nombre se guarda tal cual en profiles.barrio: no cambiar los que ya existen.
-export const ZONAS = ['Ciudad de Buenos Aires', 'GBA Zona Norte', 'GBA Zona Oeste', 'GBA Zona Sur'];
+export const ZONAS = ['Ciudad de Buenos Aires', 'GBA Zona Norte', 'GBA Zona Oeste', 'GBA Zona Sur', 'Jujuy'];
 const Z = (zona, lista) => lista.map(([n, lat, lng]) => [n, lat, lng, zona]);
 export const BARRIOS = [
   ...Z('Ciudad de Buenos Aires', [
@@ -74,6 +74,17 @@ export const BARRIOS = [
     ['Burzaco', -34.828, -58.394], ['Monte Grande', -34.818, -58.468], ['Ezeiza', -34.853, -58.523],
     ['Bernal', -34.707, -58.280], ['Quilmes', -34.720, -58.254], ['Berazategui', -34.763, -58.212],
     ['Florencio Varela', -34.807, -58.276], ['La Plata', -34.921, -57.955]
+  ]),
+  // Prueba en Jujuy (dic 2026). Coordenadas aproximadas: con la ubicación del celular se usan las reales.
+  ...Z('Jujuy', [
+    ['San Salvador de Jujuy (Centro)', -24.186, -65.300], ['Ciudad de Nieva', -24.173, -65.307],
+    ['Gorriti', -24.192, -65.315], ['Cuyaya', -24.197, -65.292], ['Mariano Moreno', -24.208, -65.288],
+    ['Los Perales', -24.216, -65.279], ['Alto Comedero', -24.236, -65.265], ['Chijra', -24.172, -65.288],
+    ['Bajo La Viña', -24.198, -65.305], ['Alto La Viña', -24.205, -65.315], ['Los Huaicos', -24.182, -65.322],
+    ['Yala', -24.120, -65.402], ['Palpalá', -24.256, -65.211], ['Perico', -24.381, -65.112],
+    ['El Carmen', -24.388, -65.262], ['Monterrico', -24.441, -65.163], ['San Pedro de Jujuy', -24.231, -64.866],
+    ['Libertador General San Martín', -23.807, -64.788], ['Purmamarca', -23.744, -65.498],
+    ['Tilcara', -23.577, -65.396], ['Humahuaca', -23.205, -65.350], ['La Quiaca', -22.105, -65.597]
   ])
 ];
 
