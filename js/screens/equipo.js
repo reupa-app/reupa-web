@@ -99,7 +99,8 @@ export async function detail(ctx, id) {
       </div>
     </div>
 
-    ${mine ? `<div class="info">${icon('user', 20)}<span>Es tu publicación. Podés pausarla o borrarla desde tu perfil.</span></div>
+    ${mine ? `<div class="info">${icon('user', 20)}<span>Es tu publicación. Podés editarla, o pausarla y borrarla desde tu perfil.</span></div>
+      <a class="btn" href="#/publicar/${esc(e.id)}">${icon('edit', 20)}Editar publicación</a>
       <a class="btn sec" href="#/perfil">Ir a mi perfil</a>` : `
     ${e.modalidades.length > 1 ? `<div class="chips" role="group" aria-label="Modalidad">${e.modalidades.map((m) =>
       `<button class="chip" data-mod="${m}" aria-pressed="${st.mod === m}">${label(MODALIDADES, m)}</button>`).join('')}</div>` : ''}

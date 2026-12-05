@@ -49,6 +49,7 @@ export async function view(ctx) {
         <a href="#/equipo/${esc(e.id)}" style="font-weight:800;color:inherit;text-decoration:none">${esc(e.titulo)}</a>
         <span class="small">${e.modalidades.map((m) => label(MODALIDADES, m)).join(' · ')} · ${esc(estadoDe(e))}</span>
       </div>
+      <a class="round" href="#/publicar/${esc(e.id)}" aria-label="Editar ${esc(e.titulo)}" style="background:var(--bg)">${icon('edit', 20)}</a>
       <button class="chip" data-toggle="${e.id}" data-on="${e.disponible}" style="min-height:40px">${e.disponible ? 'Pausar' : 'Activar'}</button>
       <button class="round" data-del="${e.id}" aria-label="Borrar ${esc(e.titulo)}" style="background:var(--bg)">${icon('trash', 20)}</button>
     </div>`).join('') : `<div class="empty"><p class="small">Todavía no publicaste nada. ¿Hay algo que tu bebé ya no use?</p><a class="btn sm" href="#/publicar">Publicar un equipo</a></div>`}

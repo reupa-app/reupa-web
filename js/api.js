@@ -81,6 +81,11 @@ export async function publishEquipo(row) {
 export async function updateEquipo(id, campos) {
   ok(await sb.from('equipos').update(campos).eq('id', id));
 }
+// Editar una publicación: si la base no actualizó nada (por permisos), avisar en vez de fingir que se guardó
+export async function editEquipo(id, campos) {
+  const rows = ok(await sb.from('equipos').update(campos).eq('id', id).select('id'));
+  if (!rows || !rows.length) throw new Error('No pudimos guardar los cambios de esta publicación.');
+}
 export async function deleteEquipo(id) {
   ok(await sb.from('equipos').delete().eq('id', id));
 }

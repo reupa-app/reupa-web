@@ -20,6 +20,7 @@ const ROUTES = [
   [/^\/equipo\/([\w-]+)$/, Equipo.detail],
   [/^\/enviada$/, Equipo.sent],
   [/^\/publicar$/, Publicar.form],
+  [/^\/publicar\/([\w-]+)$/, Publicar.form],
   [/^\/chats$/, Chat.list],
   [/^\/chat\/([\w-]+)$/, Chat.conversation],
   [/^\/reservas$/, Reservas.list],
