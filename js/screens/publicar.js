@@ -1,4 +1,4 @@
-// Publicar un equipo: fotos, datos, modalidades, precios con tope y depósito.
+// Publicar o editar un equipo: fotos, datos, modalidades, precios con tope y depósito.
 import * as api from '../api.js';
 import { CATEGORIAS, ESTADOS_EQUIPO, MODALIDADES, CARACTERISTICAS, CARACTERISTICAS_GENERALES, GUIA_FOTOS, EDADES } from '../constants.js';
 import { esc, icon, money, toast, errMsg, compressImage } from '../ui.js';
@@ -7,9 +7,18 @@ import { invalidate } from './explorar.js';
 const MAX_FOTOS = 6;
 const MIN_FOTOS = 3;
 
-export async function form(ctx) {
+export async function form(ctx, id) {
+  // Con id: editar una publicación propia
+  let e = null;
+  if (id) {
+    e = await api.getEquipo(id);
+    if (!e || e.proveedora_id !== ctx.uid) {
+      return { html: `<main class="screen center"><div class="empty"><h2 class="h2">No encontramos esta publicación</h2><a class="btn sm" href="#/perfil">Ir a mi perfil</a></div></main>` };
+    }
+  }
   const html = `<main class="screen">
-    <h1 class="h1">Publicar un equipo</h1>
+    ${e ? `<div class="row"><a class="round" href="#/equipo/${esc(e.id)}" aria-label="Volver">${icon('back')}</a><h1 class="h1">Editar publicación</h1></div>`
+      : '<h1 class="h1">Publicar un equipo</h1>'}
     <form id="f" class="stack" style="gap:18px" novalidate>
       <div class="stack" style="gap:8px">
         <span class="h3">Fotos <span class="small">(mínimo ${MIN_FOTOS}, hasta ${MAX_FOTOS})</span></span>
@@ -98,13 +107,13 @@ export async function form(ctx) {
       </div>
 
       <p class="err" id="error" style="display:none"></p>
-      <button class="btn" id="pub">Publicar</button>
-      <p class="small" style="text-align:center;color:var(--coral);font-weight:800">Etapa de lanzamiento: publicar no tiene comisión.</p>
+      <button class="btn" id="pub">${e ? 'Guardar cambios' : 'Publicar'}</button>
+      ${e ? '' : '<p class="small" style="text-align:center;color:var(--coral);font-weight:800">Etapa de lanzamiento: publicar no tiene comisión.</p>'}
     </form>
   </main>`;
 
   const mount = (r) => {
-    const fotos = []; // { blob, url }
+    const fotos = (e?.fotos || []).map((url) => ({ url })); // { blob, url } nuevas · { url } ya subidas
     const $ = (s) => r.querySelector(s);
     const num = (s) => Number(($(s).value || '').replace(/\D/g, '')) || 0;
     const fmtInput = (el) => { const n = Number(el.value.replace(/\D/g, '')); el.value = n ? n.toLocaleString('es-AR') : ''; };
@@ -112,7 +121,7 @@ export async function form(ctx) {
     const drawPhotos = () => {
       $('#photos').innerHTML = fotos.map((f, i) => `<div class="slot"><img src="${f.url}" alt="Foto ${i + 1}"><button type="button" data-del="${i}" aria-label="Quitar foto ${i + 1}">${icon('x', 16)}</button></div>`).join('')
         + (fotos.length < MAX_FOTOS ? `<label class="add">${icon('camera', 26)}Agregar<input type="file" accept="image/*" multiple class="sr" id="file"></label>` : '');
-      r.querySelectorAll('[data-del]').forEach((b) => b.onclick = () => { URL.revokeObjectURL(fotos[b.dataset.del].url); fotos.splice(Number(b.dataset.del), 1); drawPhotos(); });
+      r.querySelectorAll('[data-del]').forEach((b) => b.onclick = () => { const f = fotos[b.dataset.del]; if (f.blob) URL.revokeObjectURL(f.url); fotos.splice(Number(b.dataset.del), 1); drawPhotos(); });
       const file = $('#file');
       if (file) file.onchange = async () => {
         for (const f of [...file.files].slice(0, MAX_FOTOS - fotos.length)) {
@@ -130,6 +139,32 @@ export async function form(ctx) {
     single($('#estado'));
 
     const elegidas = new Set();
+
+    // Editar: completar el formulario con lo que ya estaba publicado
+    if (e) {
+      const setNum = (s, n) => { $(s).value = Number(n) ? Math.round(Number(n)).toLocaleString('es-AR') : ''; };
+      const mes = (d) => (d ? String(d).slice(0, 7) : '');
+      $('#titulo').value = e.titulo || '';
+      $('#categoria').value = e.categoria || '';
+      $('#marca').value = e.marca || '';
+      $('#modelo').value = e.modelo || '';
+      $('#edad-d').value = e.edad_desde_meses ?? '';
+      $('#edad-h').value = e.edad_hasta_meses ?? '';
+      $('#fab').value = mes(e.fecha_fabricacion);
+      $('#venc').value = mes(e.fecha_vencimiento);
+      $('#choques').checked = !!e.sin_choques;
+      $('#desc').value = e.descripcion || '';
+      (e.caracteristicas || []).forEach((k) => elegidas.add(k));
+      if (r.querySelector(`#estado .chip[data-v="${e.estado}"]`)) {
+        r.querySelectorAll('#estado .chip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === e.estado)));
+      }
+      const mm = (e.modalidades || []).filter((m) => r.querySelector(`#mods .chip[data-v="${m}"]`));
+      if (mm.length) r.querySelectorAll('#mods .chip').forEach((b) => b.setAttribute('aria-pressed', String(mm.includes(b.dataset.v))));
+      setNum('#valor', e.valor_nuevo);
+      setNum('#dia', e.precio_dia); setNum('#sem', e.precio_semana); setNum('#mes', e.precio_mes);
+      setNum('#pventa', e.precio_venta);
+      if (e.deposito_pct != null) $('#pct').value = e.deposito_pct;
+    }
     const drawCarac = () => {
       const cat = $('#categoria').value;
       const lista = [...(CARACTERISTICAS[cat] || []), ...CARACTERISTICAS_GENERALES];
@@ -205,14 +240,15 @@ export async function form(ctx) {
         if (!pv) return fail('Para vender, completá el precio de venta.');
         if (pv > v) return fail('El precio de venta supera el valor de un equipo nuevo. En Co-madrear nada se vende más caro que nuevo.');
       }
-      const btn = $('#pub'); btn.disabled = true; btn.textContent = 'Subiendo fotos…';
+      const btn = $('#pub'); btn.disabled = true;
+      if (fotos.some((f) => f.blob)) btn.textContent = 'Subiendo fotos…';
       try {
         const urls = [];
-        for (const f of fotos) urls.push(await api.uploadFoto(ctx.uid, f.blob));
-        btn.textContent = 'Publicando…';
+        for (const f of fotos) urls.push(f.blob ? await api.uploadFoto(ctx.uid, f.blob) : f.url);
+        btn.textContent = e ? 'Guardando…' : 'Publicando…';
         const rent = m.includes('alquiler');
-        const row = await api.publishEquipo({
-          proveedora_id: ctx.uid, titulo, categoria, estado, descripcion: $('#desc').value.trim() || null,
+        const campos = {
+          titulo, categoria, estado, descripcion: $('#desc').value.trim() || null,
           valor_nuevo: v, modalidades: m, fotos: urls, deposito_pct: Number($('#pct').value),
           precio_dia: rent && d ? d : null, precio_semana: rent && s ? s : null, precio_mes: rent && me ? me : null,
           marca: $('#marca').value.trim() || null, modelo: $('#modelo').value.trim() || null,
@@ -222,13 +258,20 @@ export async function form(ctx) {
           fecha_fabricacion: esButaca && fab ? fab + '-01' : null,
           fecha_vencimiento: esButaca && venc ? venc + '-01' : null,
           sin_choques: esButaca ? true : null
-        });
-        fotos.forEach((f) => URL.revokeObjectURL(f.url));
+        };
+        let equipoId;
+        if (e) {
+          await api.editEquipo(e.id, campos);
+          equipoId = e.id;
+        } else {
+          equipoId = (await api.publishEquipo({ proveedora_id: ctx.uid, ...campos })).id;
+        }
+        fotos.forEach((f) => { if (f.blob) URL.revokeObjectURL(f.url); });
         invalidate();
         await ctx.reloadProfile();
-        toast('¡Listo! Tu equipo ya está publicado.');
-        ctx.go('/equipo/' + row.id);
-      } catch (e2) { fail(errMsg(e2)); btn.disabled = false; btn.textContent = 'Publicar'; }
+        toast(e ? 'Cambios guardados.' : '¡Listo! Tu equipo ya está publicado.');
+        ctx.go('/equipo/' + equipoId);
+      } catch (e2) { fail(errMsg(e2)); btn.disabled = false; btn.textContent = e ? 'Guardar cambios' : 'Publicar'; }
     };
   };
   return { html, mount };
