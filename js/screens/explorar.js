@@ -27,7 +27,14 @@ export async function list(ctx) {
   const p = ctx.perfil;
   const key = [st.cat, st.radio, p.lat_aprox, p.lng_aprox].join('|');
   if (st.key !== key || !st.items) {
-    st.items = await api.nearby(p.lat_aprox, p.lng_aprox, st.radio, st.cat);
+    const [otros, mios] = await Promise.all([
+      api.nearby(p.lat_aprox, p.lng_aprox, st.radio, st.cat),
+      api.myEquipos(ctx.uid).catch(() => [])
+    ]);
+    // Tus propios equipos publicados (no pausados) también aparecen, primero y marcados "Tuyo"
+    const propios = mios.filter((e) => e.disponible && (!st.cat || e.categoria === st.cat))
+      .map((e) => ({ ...e, tuyo: true, nombre_visible: p.nombre_visible, barrio: p.barrio }));
+    st.items = [...propios, ...otros];
     st.key = key; st.idx = 0;
   }
   if (st.impactoBarrio !== p.barrio) {
@@ -45,7 +52,7 @@ export async function list(ctx) {
   const card = it ? `
     <a class="swipe" href="#/equipo/${esc(it.id)}">
       <div class="pic">${photo(it.fotos)}
-        <span class="tag dist">a ${distTxt(it.distancia_km)}</span>
+        <span class="tag dist">${it.tuyo ? 'Tuyo' : 'a ' + distTxt(it.distancia_km)}</span>
       </div>
       <div class="body">
         <div class="row" style="gap:6px;flex-wrap:wrap">${modTag(it.modalidades)}<span class="tag gray">${esc(label(ESTADOS_EQUIPO, it.estado))}</span></div>
@@ -57,8 +64,10 @@ export async function list(ctx) {
     </a>
     <div class="actions">
       <button class="act" id="skip" aria-label="Descartar">${icon('x', 28)}</button>
-      <a class="act like" href="#/equipo/${esc(it.id)}" aria-label="Me interesa">${icon('heart', 28)}</a>
+      ${it.tuyo ? `<a class="act like" href="#/publicar/${esc(it.id)}" aria-label="Editar tu publicación">${icon('edit', 28)}</a>`
+        : `<a class="act like" href="#/equipo/${esc(it.id)}" aria-label="Me interesa">${icon('heart', 28)}</a>`}
     </div>
+    ${it.tuyo ? '<p class="small" style="text-align:center">Es tu publicación: así la ven las demás mamás.</p>' : ''}
     <p class="small" style="text-align:center">${st.idx + 1} de ${items.length} ${todas ? 'publicados' : 'cerca tuyo'}</p>`
     : `<div class="empty">
         ${icon('search', 40)}
