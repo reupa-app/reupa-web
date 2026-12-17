@@ -46,7 +46,7 @@ Leer esto al empezar cada sesión. Resume lo decidido en los documentos de la du
 Antes de publicar pagos y depósitos: revisión de seguridad por un desarrollador humano.
 
 ## Estado actual (30 nov 2026)
-Hecho: venta de equipos, ingreso con mail y contraseña (código solo al registrarse o recuperar), explorar con tarjetas y filtros (categoría, modalidad, distancia) y banner de impacto,
+Hecho: Explorar muestra por defecto todo lo publicado (opción "Todas las distancias", ordenado por cercanía; 16/12/2026, porque hay pocas publicaciones), venta de equipos, ingreso con mail y contraseña (código solo al registrarse o recuperar), explorar con tarjetas y filtros (categoría, modalidad, distancia) y banner de impacto,
 detalle con tope, depósito y "Lo que ofrece este equipo", publicar (mín. 3 fotos, guía de fotos, marca, modelo, edad,
 características, datos de butacas), chat con filtro de contacto, reservas con estados y reseñas, agradecimientos,
 pestaña Comunidad (impacto, Embajadora, muro, padrinazgo "próximamente"), pedidos con varias modalidades,

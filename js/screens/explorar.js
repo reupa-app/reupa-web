@@ -1,4 +1,4 @@
-// Explorar: una tarjeta por equipo, cerca tuyo. Descartar o "me interesa".
+// Explorar: una tarjeta por equipo, de lo más cercano a lo más lejano. Descartar o "me interesa".
 import * as api from '../api.js';
 import { CATEGORIAS, ESTADOS_EQUIPO, edadTxt, label } from '../constants.js';
 import { RADIO_DEFAULT } from '../config.js';
@@ -19,6 +19,8 @@ const priceLine = (e) => {
   if (e.modalidades.includes('regalo')) parts.push('Regalo');
   return parts.join(' · ');
 };
+// 0,8 km · 12 km · 1.250 km
+const distTxt = (km) => (km < 10 ? String(km).replace('.', ',') : Math.round(km).toLocaleString('es-AR')) + ' km';
 const modTag = (mods) => mods.map((m) => `<span class="tag ${m}">${label(MODS, m)}</span>`).join(' ');
 
 export async function list(ctx) {
@@ -37,12 +39,13 @@ export async function list(ctx) {
   const nums = p.admin ? await api.numerosPrueba().catch(() => null) : null;
   const items = st.mod ? st.items.filter((x) => x.modalidades.includes(st.mod)) : st.items;
   const it = items[st.idx];
+  const todas = !(st.radio > 0);
   const cats = [['', 'Todos'], ...CATEGORIAS];
 
   const card = it ? `
     <a class="swipe" href="#/equipo/${esc(it.id)}">
       <div class="pic">${photo(it.fotos)}
-        <span class="tag dist">a ${String(it.distancia_km).replace('.', ',')} km</span>
+        <span class="tag dist">a ${distTxt(it.distancia_km)}</span>
       </div>
       <div class="body">
         <div class="row" style="gap:6px;flex-wrap:wrap">${modTag(it.modalidades)}<span class="tag gray">${esc(label(ESTADOS_EQUIPO, it.estado))}</span></div>
@@ -56,11 +59,11 @@ export async function list(ctx) {
       <button class="act" id="skip" aria-label="Descartar">${icon('x', 28)}</button>
       <a class="act like" href="#/equipo/${esc(it.id)}" aria-label="Me interesa">${icon('heart', 28)}</a>
     </div>
-    <p class="small" style="text-align:center">${st.idx + 1} de ${items.length} cerca tuyo</p>`
+    <p class="small" style="text-align:center">${st.idx + 1} de ${items.length} ${todas ? 'publicados' : 'cerca tuyo'}</p>`
     : `<div class="empty">
         ${icon('search', 40)}
-        <h2 class="h2">${items.length ? '¡Ya viste todo lo cercano!' : 'Todavía no hay equipos acá'}</h2>
-        <p class="small">${items.length ? 'Volvé a verlos o ampliá la distancia.' : 'Probá con más distancia, otra categoría u otra modalidad. Y si tenés algo que tu bebé ya no usa, ¡publicalo!'}</p>
+        <h2 class="h2">${items.length ? (todas ? '¡Ya viste todo lo publicado!' : '¡Ya viste todo lo cercano!') : (todas ? 'Todavía no hay equipos publicados' : 'Todavía no hay equipos acá')}</h2>
+        <p class="small">${items.length ? (todas ? 'Volvé a verlos o probá otra categoría.' : 'Volvé a verlos o ampliá la distancia.') : (todas ? 'Probá con otra categoría u otra modalidad. Y si tenés algo que tu bebé ya no usa, ¡publicalo!' : 'Probá con más distancia, otra categoría u otra modalidad. Y si tenés algo que tu bebé ya no usa, ¡publicalo!')}</p>
         ${items.length ? '<button class="btn sec sm" id="again">Ver de nuevo</button>' : ''}
         <a class="btn sm" href="#/publicar">Publicar un equipo</a>
       </div>`;
@@ -82,9 +85,10 @@ export async function list(ctx) {
   const html = `<main class="screen">
     ${panel}
     <div class="between">
-      <h1 class="h1">Cerca tuyo</h1>
+      <h1 class="h1">${todas ? 'Equipos publicados' : 'Cerca tuyo'}</h1>
       <label class="sr" for="radio">Distancia</label>
       <select id="radio" class="input" style="width:auto;height:44px;font-weight:700">
+        <option value="0" ${todas ? 'selected' : ''}>Todas las distancias</option>
         ${[2, 5, 10, 20].map((k) => `<option value="${k}" ${st.radio === k ? 'selected' : ''}>hasta ${k} km</option>`).join('')}
       </select>
     </div>

@@ -61,8 +61,10 @@ export async function rating(uid) {
 }
 
 // ---------- Equipos ----------
+// radio 0 = sin límite de distancia (todo lo publicado, de lo más cercano a lo más lejano)
 export async function nearby(lat, lng, radio, categoria) {
-  return ok(await sb.rpc('equipos_cercanos', { p_lat: lat, p_lng: lng, p_radio_km: radio, p_categoria: categoria || null }));
+  const r = radio > 0 ? radio : 100000;
+  return ok(await sb.rpc('equipos_cercanos', { p_lat: lat, p_lng: lng, p_radio_km: r, p_categoria: categoria || null }));
 }
 export async function getEquipo(id) {
   return ok(await sb.from('equipos').select('*').eq('id', id).maybeSingle());
