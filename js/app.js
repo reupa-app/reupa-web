@@ -12,6 +12,7 @@ import * as Perfil from './screens/perfil.js';
 import * as Legal from './screens/legal.js';
 import * as Comunidad from './screens/comunidad.js';
 import * as Reportar from './screens/reportar.js';
+import * as Instalar from './screens/instalar.js';
 
 const root = document.getElementById('app');
 
@@ -83,6 +84,9 @@ export async function render() {
   // Las páginas legales se pueden leer sin haber entrado
   const legal = currentPath().match(/^\/legal\/(terminos|privacidad|normas)$/);
   if (legal) { await show(Legal.page, [legal[1]], 'none', n); return; }
+
+  // Guía para instalar la app: a pedido (#/instalar) o la primera vez que entran desde el navegador del celular
+  if (currentPath() === '/instalar' || Instalar.debeMostrar()) { await show(Instalar.guia, [], 'none', n); return; }
 
   if (!ctx.session) { await show(Auth.login, [], 'none', n); return; }
   if (Auth.debeElegirPassword()) { await show(Auth.elegirPassword, [], 'none', n); return; }
