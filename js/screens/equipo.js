@@ -126,7 +126,6 @@ export async function detail(ctx, id) {
       ${isSale ? `<div class="line"><span>Precio de venta</span><strong>${money(e.precio_venta)}</strong></div>
         <p class="small">Nuevo costaría ${money(valor)}: te ahorrás ${money(valor - e.precio_venta)}.</p>` : ''}
       ${st.mod === 'regalo' ? '<p class="small">Es un regalo: no hay pago ni depósito. ¡Que siga circulando!</p>' : ''}
-      <div class="line"><span>Comisión Co-madrear</span><strong style="color:var(--green)">$ 0 · etapa de lanzamiento</strong></div>
     </div>
 
     <button class="btn" id="req">${cta}</button>

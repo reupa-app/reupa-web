@@ -108,7 +108,6 @@ export async function form(ctx, id) {
 
       <p class="err" id="error" style="display:none"></p>
       <button class="btn" id="pub">${e ? 'Guardar cambios' : 'Publicar'}</button>
-      ${e ? '' : '<p class="small" style="text-align:center;color:var(--coral);font-weight:800">Etapa de lanzamiento: publicar no tiene comisión.</p>'}
     </form>
   </main>`;
 
